@@ -26,7 +26,10 @@ echo "==================================================================="
 echo " Yosys SAT Formal Equivalence Proof: cunei_decoder RTL === Gates"
 echo "==================================================================="
 
-yosys -s - <<EOF > "$LOG_FILE" 2>&1
+SCRIPT_FILE="$(mktemp)"
+trap 'rm -f "$SCRIPT_FILE"' EXIT
+
+cat <<EOF > "$SCRIPT_FILE"
 read_verilog -sv rtl/pkg/enki_pkg.sv rtl/sm/cunei_decoder.sv
 hierarchy -check -top cunei_decoder
 prep -top cunei_decoder
@@ -48,6 +51,8 @@ prep -top equiv
 equiv_simple -undef
 equiv_status -assert
 EOF
+
+yosys -s "$SCRIPT_FILE" > "$LOG_FILE" 2>&1
 
 grep -E "Found [0-9]+ \\\$equiv cells|Of those cells|Equivalence successfully proven" "$LOG_FILE"
 echo "[PASS] SAT Formal Equivalence PROVEN: cunei_decoder RTL === ${GATE_NETLIST}"

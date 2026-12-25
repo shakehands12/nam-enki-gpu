@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-GitHub%20Actions-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="CI Workflow"/></a>
+  <a href="https://github.com/shakehands12/nam-enki-gpu/actions/workflows/ci.yml"><img src="https://github.com/shakehands12/nam-enki-gpu/actions/workflows/ci.yml/badge.svg" alt="NAM / ENKI GPU CI"/></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-blue?style=flat-square" alt="MIT License"/></a>
   <img src="https://img.shields.io/badge/Checks-133%2F133%20PASS%20%2B%20SAT%20Proof-2ea44f?style=flat-square" alt="133/133 Verified + SAT Formal Proof"/>
   <img src="https://img.shields.io/badge/Yosys-0.52%20Full--SoC%20LTP%2086-8A2BE2?style=flat-square" alt="Yosys 0.52 Full-SoC LTP 86"/>

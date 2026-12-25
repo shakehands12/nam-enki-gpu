@@ -11,7 +11,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Install EDA & Python dependencies
         run: |
@@ -36,9 +36,41 @@ jobs:
       - name: Yosys Synthesis, Post-Synthesis GL-Sim (cunei_decoder & fwht_h32_unit) & SAT Formal Equivalence
         run: |
           mkdir -p synth/out/netlists synth/out/logs
-          yosys -p "read_verilog -sv rtl/pkg/enki_pkg.sv rtl/sm/cunei_decoder.sv; hierarchy -check -top cunei_decoder; proc; opt; fsm; memory; techmap; abc -g NAND,NOR,XOR,MUX; opt_clean; stat; ltp -noff; write_verilog -noattr synth/out/netlists/cunei_decoder_gates.v"
-          yosys -p "read_verilog -sv rtl/pkg/enki_pkg.sv rtl/tensor_core/fwht_h32_unit.sv; hierarchy -check -top fwht_h32_unit; proc; opt; fsm; memory; techmap; abc -g NAND,NOR,XOR,MUX; opt_clean; stat; ltp -noff; write_verilog -noattr synth/out/netlists/fwht_h32_unit_gates.v"
-          yosys -p "read_verilog -sv rtl/pkg/enki_pkg.sv rtl/tensor_core/mx_tensor_core.sv; hierarchy -check -top mx_tensor_core; proc; opt; fsm; memory; techmap; abc -fast -g NAND,NOR,XOR,MUX; opt_clean; stat; ltp -noff"
+          cat <<'EOF' > synth/out/ci_cunei_decoder.ys
+          read_verilog -sv rtl/pkg/enki_pkg.sv rtl/sm/cunei_decoder.sv
+          hierarchy -check -top cunei_decoder
+          proc; opt; fsm; memory; techmap
+          abc -g NAND,NOR,XOR,MUX
+          opt_clean
+          stat
+          ltp -noff
+          write_verilog -noattr synth/out/netlists/cunei_decoder_gates.v
+          EOF
+          yosys -s synth/out/ci_cunei_decoder.ys
+
+          cat <<'EOF' > synth/out/ci_fwht_h32.ys
+          read_verilog -sv rtl/pkg/enki_pkg.sv rtl/tensor_core/fwht_h32_unit.sv
+          hierarchy -check -top fwht_h32_unit
+          proc; opt; fsm; memory; techmap
+          abc -g NAND,NOR,XOR,MUX
+          opt_clean
+          stat
+          ltp -noff
+          write_verilog -noattr synth/out/netlists/fwht_h32_unit_gates.v
+          EOF
+          yosys -s synth/out/ci_fwht_h32.ys
+
+          cat <<'EOF' > synth/out/ci_mx_tensor_core.ys
+          read_verilog -sv rtl/pkg/enki_pkg.sv rtl/tensor_core/mx_tensor_core.sv
+          hierarchy -check -top mx_tensor_core
+          proc; opt; fsm; memory; techmap
+          abc -fast -g NAND,NOR,XOR,MUX
+          opt_clean
+          stat
+          ltp -noff
+          EOF
+          yosys -s synth/out/ci_mx_tensor_core.ys
+
           iverilog -g2012 -o synth/out/tb_cunei_decoder_gl.vvp /usr/share/yosys/simcells.v synth/out/netlists/cunei_decoder_gates.v synth/tb_cunei_decoder_gl.sv
           vvp synth/out/tb_cunei_decoder_gl.vvp
           iverilog -g2012 -o synth/out/tb_fwht_h32_gl.vvp /usr/share/yosys/simcells.v synth/out/netlists/fwht_h32_unit_gates.v synth/tb_fwht_h32_gl.sv
