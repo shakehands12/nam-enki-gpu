@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 440" width="1200" height="440">
+<style>
+  .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .title { font-size: 18px; font-weight: 700; fill: #e6edf3; }
+  .sub { font-size: 11.5px; fill: #8b949e; }
+  .phdr { font-size: 13px; font-weight: 700; fill: #e6edf3; }
+  .lbl { font-size: 10.5px; fill: #8b949e; }
+  .val { font-size: 11px; font-weight: 700; fill: #e6edf3; }
+  .ok { font-size: 11px; font-weight: 700; fill: #3fb950; }
+  .blu { font-size: 11px; font-weight: 700; fill: #58a6ff; }
+  .amb { font-size: 11px; font-weight: 700; fill: #d29922; }
+</style>
+<rect width="1200" height="440" rx="12" fill="#0d1117"/>
+<rect x="1" y="1" width="1198" height="438" rx="11" fill="none" stroke="#30363d" stroke-width="1"/>
+<text x="30" y="34" class="sans title">ENKI-1 Signature Innovation: Multiplier-Free H32 Hadamard (TE.QUANT.HAD) &amp; Yosys Timing Closure</text>
+<text x="30" y="54" class="sans sub">LLM Outlier Quantization Accuracy vs Standard Blackwell MXFP4 · Real Yosys 0.52 ASIC Synthesis &amp; Pipelined Block-FP Tensor Core</text>
+<rect x="30" y="72" width="558" height="332" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+<text x="50" y="98" class="sans phdr">A. LLM Outlier Quantization (200 Vectors, Outlier = 40.0)</text>
+<text x="50" y="116" class="sans lbl">Mean Squared Error (Lower is better) · Zero new CUNEI opcode (flags[5:4])</text>
+<text x="50" y="146" class="sans val">Standard Blackwell MXFP4</text>
+<text x="568" y="146" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#f85149">MSE 2.8274 · 12.57 dB SQNR</text>
+<rect x="50" y="155" width="518" height="18" rx="4" fill="#21262d"/>
+<rect x="50" y="155" width="518" height="18" rx="4" fill="#f85149"/>
+<text x="50" y="198" class="sans val">ENKI TE.QUANT.HAD (H32)</text>
+<text x="568" y="198" text-anchor="end" class="mono ok">MSE 0.3700 · 21.46 dB (7.64×↓ · +8.89 dB)</text>
+<rect x="50" y="207" width="518" height="18" rx="4" fill="#21262d"/>
+<rect x="50" y="207" width="68" height="18" rx="4" fill="#3fb950"/>
+<text x="50" y="250" class="sans val">ENKI TE.QUANT.HAD.HS (+E8M0 Half-Scale)</text>
+<text x="568" y="250" text-anchor="end" class="mono blu">Dot MAE 8.407 → 4.670 (1.80×↓)</text>
+<rect x="50" y="259" width="518" height="18" rx="4" fill="#21262d"/>
+<rect x="50" y="259" width="68" height="18" rx="4" fill="#58a6ff"/>
+<rect x="50" y="298" width="518" height="84" rx="6" fill="#0d1117" stroke="#30363d"/>
+<rect x="50" y="298" width="4" height="84" rx="2" fill="#58a6ff"/>
+<text x="66" y="320" class="sans blu">OCP E8M0 Half-Scale Clip-Boundary Win (amax = 6.3 Vector)</text>
+<text x="66" y="342" class="mono lbl">Standard E8M0: MSE 0.0998 (13.02 dB) → Half-Scale: 0.0241 (19.18 dB)</text>
+<text x="66" y="364" class="mono ok">4.14× lower MSE (+6.16 dB SQNR) · 14.5% dot-pair win rate</text>
+<rect x="612" y="72" width="558" height="332" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+<text x="632" y="98" class="sans phdr">B. Real Yosys 0.52 Timing Closure &amp; Silicon Area Cost</text>
+<text x="632" y="116" class="sans lbl">Longest Topological Path (LTP, logic levels) · Synthesized to NAND/NOR/XOR/MUX/DFF</text>
+<text x="632" y="146" class="sans val">mx_tensor_core Before (Phase 5)</text>
+<text x="1150" y="146" text-anchor="end" class="mono" font-size="11" font-weight="700" fill="#f85149">LTP 784 · 332,227 gates</text>
+<rect x="632" y="155" width="518" height="18" rx="4" fill="#21262d"/>
+<rect x="632" y="155" width="518" height="18" rx="4" fill="#f85149"/>
+<text x="632" y="198" class="sans val">mx_tensor_core After (8-Stage Block-FP)</text>
+<text x="1150" y="198" text-anchor="end" class="mono ok">LTP 69 (11.36×↓) · 56,326 gates (5.90×↓)</text>
+<rect x="632" y="207" width="518" height="18" rx="4" fill="#21262d"/>
+<rect x="632" y="207" width="45" height="18" rx="4" fill="#3fb950"/>
+<text x="632" y="250" class="sans val">enki1_soc_top Full SoC (Ph 5→6→7)</text>
+<text x="1150" y="250" text-anchor="end" class="mono blu">LTP 784 → 308 → 86 (9.12×↓) · All &lt;100</text>
+<rect x="632" y="259" width="518" height="18" rx="4" fill="#21262d"/>
+<rect x="632" y="259" width="56" height="18" rx="4" fill="#58a6ff"/>
+<rect x="632" y="298" width="518" height="84" rx="6" fill="#0d1117" stroke="#30363d"/>
+<rect x="632" y="298" width="4" height="84" rx="2" fill="#d29922"/>
+<text x="648" y="320" class="sans amb">fwht_h32_unit Cost &amp; Formal Sign-Off (Yosys 0.52)</text>
+<text x="648" y="342" class="mono val">15,337 gates · 1,026 DFFs · LTP 38 · 2.22% SoC</text>
+<text x="648" y="364" class="mono ok">GL-Sim 24/24 (Dec+FWHT) · SAT Formal Proof 81/81 PASS</text>
+<text x="30" y="424" class="sans lbl">Dynamically generated from synth/out/synthesis_report.json &amp; experiments/hadamard_a46_exp.py via sim/enki2_cluster_sim.py</text>
+</svg>

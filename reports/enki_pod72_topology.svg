@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 520" width="1200" height="520">
+<style>
+  .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .title { font-size: 18px; font-weight: 700; fill: #e6edf3; }
+  .sub { font-size: 11.5px; fill: #8b949e; }
+  .hdr { font-size: 12.5px; font-weight: 700; fill: #e6edf3; }
+  .lbl { font-size: 10.5px; fill: #8b949e; }
+  .val { font-size: 11px; font-weight: 600; fill: #e6edf3; }
+  .tray { font-size: 9.5px; font-weight: 600; fill: #e6edf3; }
+</style>
+<rect width="1200" height="520" rx="12" fill="#0d1117"/>
+<rect x="1" y="1" width="1198" height="518" rx="11" fill="none" stroke="#30363d" stroke-width="1"/>
+<text x="32" y="34" class="sans title">NAM ENKI-Pod72 — 72-GPU Optical Liquid-Cooled Rack Architecture</text>
+<text x="32" y="54" class="sans sub">18 Compute Trays (72× ENKI-2 + 36× CPUs) · 9 Optical Switch Trays · 1,359.0 PFLOPS FP4 · 20.74 TB HBM4 · 120 kW</text>
+<rect x="32" y="72" width="756" height="392" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+<text x="48" y="94" class="mono" font-size="10.5" font-weight="700" fill="#8b949e">48U LIQUID-COOLED RACK CHASSIS (120 kW DIRECT-TO-CHIP)</text>
+<rect x="48" y="106" width="540" height="106" rx="6" fill="#0d1117" stroke="#30363d"/>
+<text x="64" y="126" class="sans hdr" fill="#58a6ff">Upper Compute Bank — Trays 00–08 (36× ENKI-2 GPUs + 18× CPUs)</text>
+<rect x="64" y="136" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="145" y="148.5" text-anchor="middle" class="mono tray">Tray 00: 4×R2 · 1.15 TB</text>
+<rect x="236" y="136" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="317" y="148.5" text-anchor="middle" class="mono tray">Tray 01: 4×R2 · 1.15 TB</text>
+<rect x="408" y="136" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="489" y="148.5" text-anchor="middle" class="mono tray">Tray 02: 4×R2 · 1.15 TB</text>
+<rect x="64" y="160" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="145" y="172.5" text-anchor="middle" class="mono tray">Tray 03: 4×R2 · 1.15 TB</text>
+<rect x="236" y="160" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="317" y="172.5" text-anchor="middle" class="mono tray">Tray 04: 4×R2 · 1.15 TB</text>
+<rect x="408" y="160" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="489" y="172.5" text-anchor="middle" class="mono tray">Tray 05: 4×R2 · 1.15 TB</text>
+<rect x="64" y="184" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="145" y="196.5" text-anchor="middle" class="mono tray">Tray 06: 4×R2 · 1.15 TB</text>
+<rect x="236" y="184" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="317" y="196.5" text-anchor="middle" class="mono tray">Tray 07: 4×R2 · 1.15 TB</text>
+<rect x="408" y="184" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="489" y="196.5" text-anchor="middle" class="mono tray">Tray 08: 4×R2 · 1.15 TB</text>
+<line x1="588" y1="159" x2="612" y2="159" stroke="#d29922" stroke-width="2.2"/>
+<rect x="48" y="222" width="540" height="104" rx="6" fill="#0d1117" stroke="#d29922" stroke-width="1.3"/>
+<text x="318" y="246" text-anchor="middle" class="sans hdr" fill="#d29922">9× EnkiOptic-6 Silicon Photonics Switch Trays (All-to-All Fat-Tree)</text>
+<text x="318" y="268" text-anchor="middle" class="mono val">Aggregate: 259.2 TB/s Bidir · Bisection: 129.6 TB/s · SHARP</text>
+<text x="318" y="288" text-anchor="middle" class="sans lbl">Per-GPU: 18× EnkiOptic-6 CPO Links (3,600 GB/s @ 2.5 pJ/bit) · 1.8 µs Hop</text>
+<text x="318" y="308" text-anchor="middle" class="mono" font-size="10" fill="#3fb950">Zero Electrical Retimers · 5.4 kW Total Optical Switch Power</text>
+<line x1="588" y1="274" x2="612" y2="274" stroke="#d29922" stroke-width="2.2"/>
+<rect x="48" y="336" width="540" height="106" rx="6" fill="#0d1117" stroke="#30363d"/>
+<text x="64" y="356" class="sans hdr" fill="#58a6ff">Lower Compute Bank — Trays 09–17 (36× ENKI-2 GPUs + 18× CPUs)</text>
+<rect x="64" y="366" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="145" y="378.5" text-anchor="middle" class="mono tray">Tray 09: 4×R2 · 1.15 TB</text>
+<rect x="236" y="366" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="317" y="378.5" text-anchor="middle" class="mono tray">Tray 10: 4×R2 · 1.15 TB</text>
+<rect x="408" y="366" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="489" y="378.5" text-anchor="middle" class="mono tray">Tray 11: 4×R2 · 1.15 TB</text>
+<rect x="64" y="390" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="145" y="402.5" text-anchor="middle" class="mono tray">Tray 12: 4×R2 · 1.15 TB</text>
+<rect x="236" y="390" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="317" y="402.5" text-anchor="middle" class="mono tray">Tray 13: 4×R2 · 1.15 TB</text>
+<rect x="408" y="390" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="489" y="402.5" text-anchor="middle" class="mono tray">Tray 14: 4×R2 · 1.15 TB</text>
+<rect x="64" y="414" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="145" y="426.5" text-anchor="middle" class="mono tray">Tray 15: 4×R2 · 1.15 TB</text>
+<rect x="236" y="414" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="317" y="426.5" text-anchor="middle" class="mono tray">Tray 16: 4×R2 · 1.15 TB</text>
+<rect x="408" y="414" width="162" height="18" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="0.9"/>
+<text x="489" y="426.5" text-anchor="middle" class="mono tray">Tray 17: 4×R2 · 1.15 TB</text>
+<line x1="588" y1="389" x2="612" y2="389" stroke="#d29922" stroke-width="2.2"/>
+<rect x="612" y="106" width="72" height="336" rx="6" fill="#0d1117" stroke="#d29922" stroke-width="1.2"/>
+<text x="648" y="274" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#d29922" transform="rotate(-90 648 274)">OPTICAL FIBER BACKPLANE (259.2 TB/s)</text>
+<rect x="696" y="106" width="76" height="336" rx="6" fill="#0d1117" stroke="#58a6ff" stroke-width="1.2"/>
+<text x="734" y="274" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#58a6ff" transform="rotate(-90 734 274)">LIQUID CDU MANIFOLD (115 LPM · 30→45°C)</text>
+<rect x="808" y="72" width="360" height="122" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+<rect x="808" y="72" width="360" height="3" rx="1.5" fill="#58a6ff"/>
+<text x="824" y="100" class="sans hdr">Rack Compute &amp; Memory Totals</text>
+<text x="824" y="126" class="mono" font-size="10.5" fill="#8b949e">FP4 Dense:  1,359.0 PFLOPS (1.36 EFLOPS)</text>
+<text x="824" y="148" class="mono" font-size="10.5" fill="#8b949e">FP4 Sparse: 2,717.9 PFLOPS (2.72 EFLOPS)</text>
+<text x="824" y="170" class="mono" font-size="10.5" fill="#8b949e">HBM4 Pool:  20.74 TB @ 943.7 TB/s</text>
+<rect x="808" y="207" width="360" height="122" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+<rect x="808" y="207" width="360" height="3" rx="1.5" fill="#d29922"/>
+<text x="824" y="235" class="sans hdr">120.0 kW Rack Power Budget</text>
+<text x="824" y="261" class="mono" font-size="10.5" fill="#8b949e">72× ENKI-2 GPUs (1.4 kW): 100.8 kW (84.0%)</text>
+<text x="824" y="283" class="mono" font-size="10.5" fill="#8b949e">36× Host CPUs &amp; DDR5:       9.0 kW (7.5%)</text>
+<text x="824" y="305" class="mono" font-size="10.5" fill="#8b949e">9× Optical Switches + CDU: 10.2 kW (8.5%)</text>
+<rect x="808" y="342" width="360" height="122" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+<rect x="808" y="342" width="360" height="3" rx="1.5" fill="#3fb950"/>
+<text x="824" y="370" class="sans hdr">ENKI-Pod72 vs GB200 NVL72 (120 kW)</text>
+<text x="824" y="396" class="mono" font-size="10.5" fill="#8b949e">2.10× FP4 Compute (1,359 vs 648 PFLOPS)</text>
+<text x="824" y="418" class="mono" font-size="10.5" fill="#8b949e">1.64× HBM Bandwidth (944 vs 576 TB/s)</text>
+<text x="824" y="440" class="mono" font-size="10.5" fill="#8b949e">2.00× Optical Fabric (259.2 vs 129.6 TB/s)</text>
+<text x="32" y="496" class="sans lbl">Single 72-GPU Coherent Optical Domain · 10T MoE (MXFP4) fits in 26% of Rack HBM4 · Generated from specs/enki2_config.yaml</text>
+</svg>

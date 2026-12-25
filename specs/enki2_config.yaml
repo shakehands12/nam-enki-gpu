@@ -1,0 +1,258 @@
+# NAM Platform — ENKI-2 (Rubin-Class) GPU & ENKI-Pod72 Rack Architectural Specification
+# Single Source of Truth for Next-Gen Performance, Cluster Simulation, and Documentation
+
+gpu:
+  name: "ENKI-2"
+  platform: "NAM"
+  codename: "ENKI-200"
+  architecture_class: "Rubin-class (Next-Gen Beyond Blackwell B200)"
+  process_node: "3nm-class (3NP Custom EUV GAA)"
+  packaging: "CoWoS-L+ (Dual-Reticle Chiplet with 8x LSI Bridges + Co-Packaged Optics)"
+  num_dies: 2
+  transistors_per_die_billions: 144.0
+  total_transistors_billions: 288.0
+  die_area_per_die_mm2: 820.0
+  total_die_area_mm2: 1640.0
+  transistor_density_mtr_per_mm2: 175.61
+
+clocks:
+  base_clock_ghz: 1.75
+  boost_clock_ghz: 2.00
+  l2_clock_ghz: 2.00
+  hbm4_data_rate_gbps: 6.4
+  d2d_data_rate_gbps_per_wire: 8.0
+
+compute:
+  gpcs_per_die: 8
+  total_gpcs: 16
+  tpcs_per_gpc_active: 6
+  tpcs_per_die_active: 48
+  tpcs_per_die_physical: 52
+  total_active_tpcs: 96
+  sms_per_tpc: 2
+  sms_per_die_active: 96
+  sms_per_die_physical: 104
+  total_active_sms: 192
+  total_physical_sms: 208
+  sub_partitions_per_sm: 4
+  warp_schedulers_per_sm: 4
+  dispatch_units_per_scheduler: 2
+  warp_size: 32
+  max_warps_per_sm: 64
+  max_threads_per_sm: 2048
+  max_blocks_per_sm: 32
+  register_file_kb_per_sm: 256
+  registers_32b_per_sm: 65536
+  tensor_memory_tmem_kb_per_sm: 384
+  l1_shared_mem_kb_per_sm: 256
+  max_shared_mem_kb_per_sm: 228
+  fp32_cores_per_sm: 128
+  fp64_cores_per_sm: 64
+  int32_cores_per_sm: 64
+  sfu_per_sm: 16
+  ldst_units_per_sm: 32
+  tensor_cores_per_sm: 4
+  total_tensor_cores: 768
+  total_fp32_cores: 24576
+  total_fp64_cores: 12288
+  total_int32_cores: 12288
+
+tensor_core:
+  generation: 6
+  transformer_engine_generation: 3
+  mx_block_size: 32
+  mx_scale_format: "E8M0"
+  accumulator_precision: "FP32"
+  sparsity_ratio: "2:4"
+  # Peak FLOPs/cycle per SM (1.5x per-SM Tensor Core throughput vs ENKI-1)
+  ops_per_cycle_per_sm:
+    fp4_dense: 49152
+    fp4_sparse: 98304
+    fp6_dense: 24576
+    fp6_sparse: 49152
+    fp8_dense: 24576
+    fp8_sparse: 49152
+    int8_dense: 24576
+    int8_sparse: 49152
+    bf16_dense: 12288
+    bf16_sparse: 24576
+    fp16_dense: 12288
+    fp16_sparse: 24576
+    tf32_dense: 6144
+    tf32_sparse: 12288
+    fp64_tensor_dense: 128
+    fp32_simt: 256
+    fp64_simt: 128
+  # Derived peak throughput at boost_clock_ghz (2.00 GHz) across 192 active SMs:
+  # Formula: total_active_sms * ops_per_cycle_per_sm * boost_clock_ghz / 1e3 (TFLOPS)
+  peak_tflops_boost:
+    fp4_dense: 18874.368
+    fp4_sparse: 37748.736
+    fp6_dense: 9437.184
+    fp6_sparse: 18874.368
+    fp8_dense: 9437.184
+    fp8_sparse: 18874.368
+    int8_dense: 9437.184
+    int8_sparse: 18874.368
+    bf16_dense: 4718.592
+    bf16_sparse: 9437.184
+    fp16_dense: 4718.592
+    fp16_sparse: 9437.184
+    tf32_dense: 2359.296
+    tf32_sparse: 4718.592
+    fp64_tensor_dense: 49.152
+    fp32_simt: 98.304
+    fp64_simt: 49.152
+
+memory:
+  hbm4:
+    num_stacks: 8
+    stacks_per_die: 4
+    capacity_per_stack_gb: 36
+    total_capacity_gb: 288
+    bus_width_bits_per_stack: 2048
+    total_bus_width_bits: 16384
+    data_rate_gbps: 6.4
+    bandwidth_per_stack_gb_s: 1638.4
+    total_bandwidth_gb_s: 13107.2
+    pseudo_channels_per_stack: 32
+    total_pseudo_channels: 256
+    ecc: "SECDED + Chipkill + On-Die ECC"
+  l2_cache:
+    size_per_die_mb: 96
+    total_size_mb: 192
+    slices_per_die: 24
+    total_slices: 48
+    slice_size_mb: 4
+    cache_line_bytes: 128
+    sector_bytes: 32
+    associativity: 16
+    bandwidth_bytes_per_cycle_per_slice: 256
+    total_bandwidth_gb_s: 24576.0
+    coherence_protocol: "Unified Directory-Based MESI across Dual Dies"
+  l1_shared_mem:
+    total_size_mb: 48.0
+    size_per_sm_kb: 256
+    banks_per_sm: 32
+    bank_width_bytes: 4
+    unidirectional_bw_bytes_per_cycle_per_sm: 128
+    total_unidirectional_bw_gb_s: 49152.0
+    tma_supported: true
+    tma_max_tensor_dims: 5
+
+interconnect:
+  d2d_bridge:
+    name: "EnkiBridge-16T"
+    technology: "CoWoS-L+ High-Density LSI Bridges"
+    num_lsi_bridges: 8
+    wires_per_bridge_per_dir: 1000
+    total_wires_per_dir: 8000
+    total_signal_wires: 16000
+    data_rate_gbps_per_wire: 8.0
+    unidirectional_bw_gb_s: 8000.0
+    bidirectional_bw_gb_s: 16000.0
+    flit_width_bits: 512
+    latency_ns: 12.5
+    energy_pj_per_bit: 0.28
+    flow_control: "Credit-based with Link-Level CRC-32 + Replay"
+  cpo_fabric:
+    name: "EnkiOptic-6 (Co-Packaged Optics, NVLink-6 class)"
+    num_links: 18
+    links_per_die: 9
+    per_link_unidirectional_gb_s: 100.0
+    per_link_bidirectional_gb_s: 200.0
+    total_unidirectional_gb_s: 1800.0
+    total_bidirectional_gb_s: 3600.0
+    signaling: "Silicon Photonics WDM (4x 200 Gbps optical/dir/link)"
+    energy_pj_per_bit: 2.5
+  pcie:
+    generation: 6
+    lanes: 16
+    data_rate_gt_s_per_lane: 64.0
+    raw_unidirectional_gb_s: 128.0
+    raw_bidirectional_gb_s: 256.0
+    signaling: "PAM4 FLIT mode"
+
+system_engines:
+  decompression_engine:
+    throughput_gb_s: 1200.0
+    per_die_throughput_gb_s: 600.0
+    algorithms: ["LZ4", "Snappy", "Deflate/Gzip", "Zstd"]
+  ras_engine:
+    generation: 2
+    dedicated_hardware: true
+  confidential_computing:
+    tee_io_supported: true
+    encryption: "AES-GCM-256 line-rate on EnkiOptic-6 & PCIe Gen6"
+  mig:
+    supported: true
+    max_instances: 7
+    profiles: ["1g.36gb", "2g.72gb", "3g.144gb", "4g.144gb", "7g.288gb"]
+
+physical:
+  area_per_die_mm2:
+    compute_sms_and_gpcs: 444.0
+    l2_cache_and_noc: 136.0
+    hbm4_phy_and_mc: 92.0
+    d2d_bridge_phy: 54.0
+    cpo_optics_and_pcie6_io: 42.0
+    decompression_ras_security_engines: 22.0
+    power_grid_clock_and_overhead: 30.0
+  transistors_per_die_billions:
+    compute_sms_and_gpcs: 88.0
+    l2_cache_and_noc: 33.0
+    hbm4_phy_and_mc: 8.5
+    d2d_bridge_phy: 5.0
+    cpo_optics_and_pcie6_io: 4.0
+    decompression_ras_security_engines: 3.0
+    power_grid_clock_and_overhead: 2.5
+  power:
+    tdp_watts: 1400.0
+    min_configurable_tdp_watts: 1000.0
+    max_configurable_tdp_watts: 1600.0
+    nominal_voltage_v: 0.72
+    dvfs_min_voltage_v: 0.62
+    dvfs_max_voltage_v: 0.82
+    tj_max_celsius: 85.0
+    cooling_primary: "Direct-to-Chip Liquid Cooling (Mandatory 1400W)"
+    breakdown_watts:
+      compute_tensor_and_simt: 820.0
+      l2_cache_and_noc: 130.0
+      hbm4_stacks_and_phy: 200.0
+      d2d_interconnect: 32.0
+      cpo_optics_and_pcie6_io: 108.0
+      engines_ras_security_de: 25.0
+      static_leakage_and_clock_tree: 85.0
+
+enki_pod72:
+  name: "ENKI-Pod72"
+  platform: "NAM"
+  gpu_model: "ENKI-2"
+  num_gpus: 72
+  compute_trays: 18
+  gpus_per_tray: 4
+  host_cpus_per_tray: 2
+  total_host_cpus: 36
+  optical_switch_trays: 9
+  fabric_topology: "Non-Blocking All-to-All Optical Fat-Tree (EnkiOptic-6)"
+  per_gpu_fabric_bidir_gb_s: 3600.0
+  aggregate_fabric_bidir_tb_s: 259.2
+  bisection_bw_tb_s: 129.6
+  allreduce_sharp_in_network: true
+  rack_hbm4_capacity_tb: 20.736
+  rack_hbm4_bandwidth_tb_s: 943.7184
+  rack_peak_fp4_dense_pflops: 1358.954496
+  rack_peak_fp4_sparse_pflops: 2717.908992
+  rack_peak_fp8_dense_pflops: 679.477248
+  rack_peak_bf16_dense_pflops: 339.738624
+  rack_power_kw: 120.0
+  power_breakdown_kw:
+    gpus_72x: 100.8
+    host_cpus_and_ddr_36x: 9.0
+    optical_switch_trays_9x: 5.4
+    psu_conversion_and_cdu_overhead: 4.8
+  cooling:
+    type: "100% Direct-to-Chip Liquid Cooling (Rack CDU)"
+    inlet_temp_c: 30.0
+    outlet_temp_c: 45.0
+    coolant_flow_lpm: 115.0

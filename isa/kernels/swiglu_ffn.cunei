@@ -1,0 +1,36 @@
+; =============================================================================
+; NAM / ENKI-1 CUNEI v2.0 Kernel: 2-Layer Residual SwiGLU FFN (Llama-3 / Gemma)
+; File: isa/kernels/swiglu_ffn.cunei
+; Computes 2 residual SwiGLU FFN iterations using hardware LOOP.DEC:
+;   for iter in range(2):
+;       Gate   = X[16x32] @ W_gate[32x32]^T    (via TE.QUANT.HAD + MMA.MXFP4.NT)
+;       Up     = X[16x32] @ W_up[32x32]^T      (via TE.QUANT.HAD + MMA.MXFP4.NT)
+;       SwiGLU = ACT.SILU(Gate) * Up
+;       X      = X + SwiGLU
+; =============================================================================
+
+; Async TMA load of activation X and FFN weights W_gate, W_up
+TMA.LOAD.ASYNC S0, G0, [0, 0]   ; Load X [16x32] -> SMEM S0
+TMA.LOAD.ASYNC S1, G1, [0, 0]   ; Load W_gate [32x32] -> SMEM S1
+TMA.LOAD.ASYNC S2, G2, [0, 0]   ; Load W_up [32x32] -> SMEM S2
+BAR.SYNC 0                      ; Wait for X, W_gate, W_up
+
+; Pre-quantize static FFN weights with ENKI multiplier-free H32 Hadamard
+TE.QUANT.HAD Q1, S1, 32         ; Q1 = H32_MXFP4(W_gate)
+TE.QUANT.HAD Q2, S2, 32         ; Q2 = H32_MXFP4(W_up)
+
+; Initialize hardware loop counter R15 = 2 iterations
+LOOP.DEC.INIT R15, #2
+
+ffn_loop:
+    TE.QUANT.HAD Q0, S0, 32     ; Dynamic H32 MXFP4 quantize activation X
+    MMA.MXFP4.NT.ZERO T0, Q0, Q1 ; T0 = X @ W_gate^T (zero inverse Hadamard!)
+    MMA.MXFP4.NT.ZERO T1, Q0, Q2 ; T1 = X @ W_up^T
+    ACT.SILU T2, T0             ; T2 = SiLU(Gate) via hardware PWL SiLU
+    VMUL.F32 T3, T2, T1         ; T3 = SiLU(Gate) * Up
+    VADD.F32 S0, S0, T3         ; Residual connection: X = X + SwiGLU
+    LOOP.DEC R15, ffn_loop      ; Decrement R15; branch to ffn_loop if != 0
+
+; Store final FFN output back to Global HBM
+TMA.STORE G3, S0, [0, 0]
+HALT

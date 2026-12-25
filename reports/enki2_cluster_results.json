@@ -1,0 +1,858 @@
+{
+  "enki1": {
+    "gpu": {
+      "name": "ENKI-1",
+      "platform": "NAM",
+      "codename": "ENKI-100",
+      "architecture_class": "Blackwell-class (B200-tier)",
+      "process_node": "4nm-class (4NP Custom EUV FinFET)",
+      "packaging": "CoWoS-L (Dual-Reticle Chiplet with 5x LSI Bridges)",
+      "num_dies": 2,
+      "transistors_per_die_billions": 104.0,
+      "total_transistors_billions": 208.0,
+      "die_area_per_die_mm2": 800.0,
+      "total_die_area_mm2": 1600.0,
+      "transistor_density_mtr_per_mm2": 130.0
+    },
+    "clocks": {
+      "base_clock_ghz": 1.65,
+      "boost_clock_ghz": 1.92,
+      "l2_clock_ghz": 1.92,
+      "hbm3e_data_rate_gbps": 8.0,
+      "d2d_data_rate_gbps_per_wire": 8.0
+    },
+    "compute": {
+      "total_gpcs": 16,
+      "total_active_tpcs": 80,
+      "total_active_sms": 160,
+      "total_physical_sms": 176,
+      "total_tensor_cores": 640,
+      "total_fp32_cores": 20480,
+      "total_fp64_cores": 10240
+    },
+    "peak_tflops_boost": {
+      "fp4_dense": 10066.3296,
+      "fp4_sparse": 20132.6592,
+      "fp6_dense": 5033.1648,
+      "fp6_sparse": 10066.3296,
+      "fp8_dense": 5033.1648,
+      "fp8_sparse": 10066.3296,
+      "int8_dense": 5033.1648,
+      "int8_sparse": 10066.3296,
+      "bf16_dense": 2516.5824,
+      "bf16_sparse": 5033.1648,
+      "fp16_dense": 2516.5824,
+      "fp16_sparse": 5033.1648,
+      "tf32_dense": 1258.2912,
+      "tf32_sparse": 2516.5824,
+      "fp64_tensor_dense": 39.3216,
+      "fp32_simt": 78.6432,
+      "fp64_simt": 39.3216
+    },
+    "peak_tflops_base": {
+      "fp4_dense": 8650.752,
+      "fp4_sparse": 17301.504,
+      "fp6_dense": 4325.376,
+      "fp6_sparse": 8650.752,
+      "fp8_dense": 4325.376,
+      "fp8_sparse": 8650.752,
+      "int8_dense": 4325.376,
+      "int8_sparse": 8650.752,
+      "bf16_dense": 2162.688,
+      "bf16_sparse": 4325.376,
+      "fp16_dense": 2162.688,
+      "fp16_sparse": 4325.376,
+      "tf32_dense": 1081.344,
+      "tf32_sparse": 2162.688,
+      "fp64_tensor_dense": 33.792,
+      "fp32_simt": 67.584,
+      "fp64_simt": 33.792
+    },
+    "sustained_tflops_1000w": {
+      "fp4_dense": 7321.7448345600005,
+      "fp4_sparse": 14643.489669120001,
+      "fp6_dense": 3660.8724172800003,
+      "fp6_sparse": 7321.7448345600005,
+      "fp8_dense": 3660.8724172800003,
+      "fp8_sparse": 7321.7448345600005,
+      "int8_dense": 3660.8724172800003,
+      "int8_sparse": 7321.7448345600005,
+      "bf16_dense": 1830.4362086400001,
+      "bf16_sparse": 3660.8724172800003,
+      "fp16_dense": 1830.4362086400001,
+      "fp16_sparse": 3660.8724172800003,
+      "tf32_dense": 915.2181043200001,
+      "tf32_sparse": 1830.4362086400001,
+      "fp64_tensor_dense": 28.600565760000002,
+      "fp32_simt": 57.201131520000004,
+      "fp64_simt": 28.600565760000002
+    },
+    "bandwidths_gb_s": {
+      "hbm3e_per_stack_gb_s": 1024.0,
+      "hbm3e_total_gb_s": 8192.0,
+      "l2_total_gb_s": 15728.64,
+      "l1_smem_uni_gb_s": 39321.6,
+      "d2d_uni_gb_s": 5000.0,
+      "d2d_bidir_gb_s": 10000.0,
+      "nvlink5_uni_gb_s": 900.0,
+      "nvlink5_bidir_gb_s": 1800.0,
+      "pcie6_raw_uni_gb_s": 128.0,
+      "pcie6_raw_bidir_gb_s": 256.0,
+      "decompression_gb_s": 800.0
+    },
+    "ridge_points_boost": {
+      "fp4_dense": {
+        "hbm3e": 1228.8,
+        "d2d_uni": 2013.2659199999998,
+        "d2d_bidir": 1006.6329599999999,
+        "l2": 640.0,
+        "l1_smem": 256.0
+      },
+      "fp4_sparse": {
+        "hbm3e": 2457.6,
+        "d2d_uni": 4026.5318399999996,
+        "d2d_bidir": 2013.2659199999998,
+        "l2": 1280.0,
+        "l1_smem": 512.0
+      },
+      "fp6_dense": {
+        "hbm3e": 614.4,
+        "d2d_uni": 1006.6329599999999,
+        "d2d_bidir": 503.31647999999996,
+        "l2": 320.0,
+        "l1_smem": 128.0
+      },
+      "fp6_sparse": {
+        "hbm3e": 1228.8,
+        "d2d_uni": 2013.2659199999998,
+        "d2d_bidir": 1006.6329599999999,
+        "l2": 640.0,
+        "l1_smem": 256.0
+      },
+      "fp8_dense": {
+        "hbm3e": 614.4,
+        "d2d_uni": 1006.6329599999999,
+        "d2d_bidir": 503.31647999999996,
+        "l2": 320.0,
+        "l1_smem": 128.0
+      },
+      "fp8_sparse": {
+        "hbm3e": 1228.8,
+        "d2d_uni": 2013.2659199999998,
+        "d2d_bidir": 1006.6329599999999,
+        "l2": 640.0,
+        "l1_smem": 256.0
+      },
+      "int8_dense": {
+        "hbm3e": 614.4,
+        "d2d_uni": 1006.6329599999999,
+        "d2d_bidir": 503.31647999999996,
+        "l2": 320.0,
+        "l1_smem": 128.0
+      },
+      "int8_sparse": {
+        "hbm3e": 1228.8,
+        "d2d_uni": 2013.2659199999998,
+        "d2d_bidir": 1006.6329599999999,
+        "l2": 640.0,
+        "l1_smem": 256.0
+      },
+      "bf16_dense": {
+        "hbm3e": 307.2,
+        "d2d_uni": 503.31647999999996,
+        "d2d_bidir": 251.65823999999998,
+        "l2": 160.0,
+        "l1_smem": 64.0
+      },
+      "bf16_sparse": {
+        "hbm3e": 614.4,
+        "d2d_uni": 1006.6329599999999,
+        "d2d_bidir": 503.31647999999996,
+        "l2": 320.0,
+        "l1_smem": 128.0
+      },
+      "fp16_dense": {
+        "hbm3e": 307.2,
+        "d2d_uni": 503.31647999999996,
+        "d2d_bidir": 251.65823999999998,
+        "l2": 160.0,
+        "l1_smem": 64.0
+      },
+      "fp16_sparse": {
+        "hbm3e": 614.4,
+        "d2d_uni": 1006.6329599999999,
+        "d2d_bidir": 503.31647999999996,
+        "l2": 320.0,
+        "l1_smem": 128.0
+      },
+      "tf32_dense": {
+        "hbm3e": 153.6,
+        "d2d_uni": 251.65823999999998,
+        "d2d_bidir": 125.82911999999999,
+        "l2": 80.0,
+        "l1_smem": 32.0
+      },
+      "tf32_sparse": {
+        "hbm3e": 307.2,
+        "d2d_uni": 503.31647999999996,
+        "d2d_bidir": 251.65823999999998,
+        "l2": 160.0,
+        "l1_smem": 64.0
+      },
+      "fp64_tensor_dense": {
+        "hbm3e": 4.8,
+        "d2d_uni": 7.864319999999999,
+        "d2d_bidir": 3.9321599999999997,
+        "l2": 2.5,
+        "l1_smem": 1.0
+      },
+      "fp32_simt": {
+        "hbm3e": 9.6,
+        "d2d_uni": 15.728639999999999,
+        "d2d_bidir": 7.864319999999999,
+        "l2": 5.0,
+        "l1_smem": 2.0
+      },
+      "fp64_simt": {
+        "hbm3e": 4.8,
+        "d2d_uni": 7.864319999999999,
+        "d2d_bidir": 3.9321599999999997,
+        "l2": 2.5,
+        "l1_smem": 1.0
+      }
+    },
+    "area": {
+      "num_dies": 2,
+      "per_die_mm2": 800.0,
+      "total_mm2": 1600.0,
+      "spec_per_die_mm2": 800.0,
+      "spec_total_mm2": 1600.0,
+      "components": {
+        "compute_sms_and_gpcs": {
+          "per_die_mm2": 432.0,
+          "total_mm2": 864.0,
+          "share_pct": 54.0
+        },
+        "l2_cache_and_noc": {
+          "per_die_mm2": 128.0,
+          "total_mm2": 256.0,
+          "share_pct": 16.0
+        },
+        "hbm3e_phy_and_mc": {
+          "per_die_mm2": 84.0,
+          "total_mm2": 168.0,
+          "share_pct": 10.5
+        },
+        "d2d_bridge_phy": {
+          "per_die_mm2": 52.0,
+          "total_mm2": 104.0,
+          "share_pct": 6.5
+        },
+        "nvlink5_and_pcie6_io": {
+          "per_die_mm2": 48.0,
+          "total_mm2": 96.0,
+          "share_pct": 6.0
+        },
+        "decompression_ras_security_engines": {
+          "per_die_mm2": 24.0,
+          "total_mm2": 48.0,
+          "share_pct": 3.0
+        },
+        "power_grid_clock_and_overhead": {
+          "per_die_mm2": 32.0,
+          "total_mm2": 64.0,
+          "share_pct": 4.0
+        }
+      }
+    },
+    "transistors": {
+      "per_die_billions": 104.0,
+      "total_billions": 208.0,
+      "density_mtr_per_mm2": 130.0,
+      "components": {
+        "compute_sms_and_gpcs": {
+          "per_die_billions": 64.0,
+          "total_billions": 128.0,
+          "share_pct": 61.53846153846154
+        },
+        "l2_cache_and_noc": {
+          "per_die_billions": 22.0,
+          "total_billions": 44.0,
+          "share_pct": 21.153846153846153
+        },
+        "hbm3e_phy_and_mc": {
+          "per_die_billions": 5.5,
+          "total_billions": 11.0,
+          "share_pct": 5.288461538461538
+        },
+        "d2d_bridge_phy": {
+          "per_die_billions": 4.0,
+          "total_billions": 8.0,
+          "share_pct": 3.8461538461538463
+        },
+        "nvlink5_and_pcie6_io": {
+          "per_die_billions": 4.0,
+          "total_billions": 8.0,
+          "share_pct": 3.8461538461538463
+        },
+        "decompression_ras_security_engines": {
+          "per_die_billions": 2.5,
+          "total_billions": 5.0,
+          "share_pct": 2.403846153846154
+        },
+        "power_grid_clock_and_overhead": {
+          "per_die_billions": 2.0,
+          "total_billions": 4.0,
+          "share_pct": 1.9230769230769231
+        }
+      }
+    },
+    "power_thermal": {
+      "tdp_watts": 1000.0,
+      "breakdown_sum_watts": 1000.0,
+      "min_configurable_tdp_watts": 700.0,
+      "max_configurable_tdp_watts": 1200.0,
+      "nominal_voltage_v": 0.75,
+      "tj_max_celsius": 85.0,
+      "cooling_primary": "Direct-to-Chip Liquid Cooling (SXM/HGX Rack-Scale)",
+      "silicon_power_density_w_per_cm2": 62.5,
+      "d2d_peak_dynamic_watts": 27.999999999999996,
+      "components": {
+        "compute_tensor_and_simt": {
+          "watts": 580.0,
+          "share_pct": 57.99999999999999
+        },
+        "l2_cache_and_noc": {
+          "watts": 95.0,
+          "share_pct": 9.5
+        },
+        "hbm3e_stacks_and_phy": {
+          "watts": 145.0,
+          "share_pct": 14.499999999999998
+        },
+        "d2d_interconnect": {
+          "watts": 25.0,
+          "share_pct": 2.5
+        },
+        "nvlink5_and_pcie6_io": {
+          "watts": 75.0,
+          "share_pct": 7.5
+        },
+        "engines_ras_security_de": {
+          "watts": 20.0,
+          "share_pct": 2.0
+        },
+        "static_leakage_and_clock_tree": {
+          "watts": 60.0,
+          "share_pct": 6.0
+        }
+      },
+      "peak_tflops_per_watt": {
+        "fp4_dense": 10.0663296,
+        "fp4_sparse": 20.1326592,
+        "fp6_dense": 5.0331648,
+        "fp6_sparse": 10.0663296,
+        "fp8_dense": 5.0331648,
+        "fp8_sparse": 10.0663296,
+        "int8_dense": 5.0331648,
+        "int8_sparse": 10.0663296,
+        "bf16_dense": 2.5165824,
+        "bf16_sparse": 5.0331648,
+        "fp16_dense": 2.5165824,
+        "fp16_sparse": 5.0331648,
+        "tf32_dense": 1.2582912,
+        "tf32_sparse": 2.5165824,
+        "fp64_tensor_dense": 0.0393216,
+        "fp32_simt": 0.0786432,
+        "fp64_simt": 0.0393216
+      },
+      "sustained_tflops_per_watt": {
+        "fp4_dense": 7.3217448345600005,
+        "fp4_sparse": 14.643489669120001,
+        "fp6_dense": 3.6608724172800002,
+        "fp6_sparse": 7.3217448345600005,
+        "fp8_dense": 3.6608724172800002,
+        "fp8_sparse": 7.3217448345600005,
+        "int8_dense": 3.6608724172800002,
+        "int8_sparse": 7.3217448345600005,
+        "bf16_dense": 1.8304362086400001,
+        "bf16_sparse": 3.6608724172800002,
+        "fp16_dense": 1.8304362086400001,
+        "fp16_sparse": 3.6608724172800002,
+        "tf32_dense": 0.9152181043200001,
+        "tf32_sparse": 1.8304362086400001,
+        "fp64_tensor_dense": 0.028600565760000002,
+        "fp32_simt": 0.057201131520000004,
+        "fp64_simt": 0.028600565760000002
+      }
+    },
+    "config_validation_errors": []
+  },
+  "enki2": {
+    "gpu": {
+      "name": "ENKI-2",
+      "platform": "NAM",
+      "codename": "ENKI-200",
+      "architecture_class": "Rubin-class (Next-Gen Beyond Blackwell B200)",
+      "process_node": "3nm-class (3NP Custom EUV GAA)",
+      "packaging": "CoWoS-L+ (Dual-Reticle Chiplet with 8x LSI Bridges + Co-Packaged Optics)",
+      "num_dies": 2,
+      "transistors_per_die_billions": 144.0,
+      "total_transistors_billions": 288.0,
+      "die_area_per_die_mm2": 820.0,
+      "total_die_area_mm2": 1640.0,
+      "transistor_density_mtr_per_mm2": 175.61
+    },
+    "clocks": {
+      "base_clock_ghz": 1.75,
+      "boost_clock_ghz": 2.0,
+      "l2_clock_ghz": 2.0,
+      "hbm4_data_rate_gbps": 6.4,
+      "d2d_data_rate_gbps_per_wire": 8.0
+    },
+    "compute": {
+      "gpcs_per_die": 8,
+      "total_gpcs": 16,
+      "tpcs_per_gpc_active": 6,
+      "tpcs_per_die_active": 48,
+      "tpcs_per_die_physical": 52,
+      "total_active_tpcs": 96,
+      "sms_per_tpc": 2,
+      "sms_per_die_active": 96,
+      "sms_per_die_physical": 104,
+      "total_active_sms": 192,
+      "total_physical_sms": 208,
+      "sub_partitions_per_sm": 4,
+      "warp_schedulers_per_sm": 4,
+      "dispatch_units_per_scheduler": 2,
+      "warp_size": 32,
+      "max_warps_per_sm": 64,
+      "max_threads_per_sm": 2048,
+      "max_blocks_per_sm": 32,
+      "register_file_kb_per_sm": 256,
+      "registers_32b_per_sm": 65536,
+      "tensor_memory_tmem_kb_per_sm": 384,
+      "l1_shared_mem_kb_per_sm": 256,
+      "max_shared_mem_kb_per_sm": 228,
+      "fp32_cores_per_sm": 128,
+      "fp64_cores_per_sm": 64,
+      "int32_cores_per_sm": 64,
+      "sfu_per_sm": 16,
+      "ldst_units_per_sm": 32,
+      "tensor_cores_per_sm": 4,
+      "total_tensor_cores": 768,
+      "total_fp32_cores": 24576,
+      "total_fp64_cores": 12288,
+      "total_int32_cores": 12288
+    },
+    "peak_tflops_boost": {
+      "fp4_dense": 18874.368,
+      "fp4_sparse": 37748.736,
+      "fp6_dense": 9437.184,
+      "fp6_sparse": 18874.368,
+      "fp8_dense": 9437.184,
+      "fp8_sparse": 18874.368,
+      "int8_dense": 9437.184,
+      "int8_sparse": 18874.368,
+      "bf16_dense": 4718.592,
+      "bf16_sparse": 9437.184,
+      "fp16_dense": 4718.592,
+      "fp16_sparse": 9437.184,
+      "tf32_dense": 2359.296,
+      "tf32_sparse": 4718.592,
+      "fp64_tensor_dense": 49.152,
+      "fp32_simt": 98.304,
+      "fp64_simt": 49.152
+    },
+    "peak_tflops_base": {
+      "fp4_dense": 16515.072,
+      "fp4_sparse": 33030.144,
+      "fp6_dense": 8257.536,
+      "fp6_sparse": 16515.072,
+      "fp8_dense": 8257.536,
+      "fp8_sparse": 16515.072,
+      "int8_dense": 8257.536,
+      "int8_sparse": 16515.072,
+      "bf16_dense": 4128.768,
+      "bf16_sparse": 8257.536,
+      "fp16_dense": 4128.768,
+      "fp16_sparse": 8257.536,
+      "tf32_dense": 2064.384,
+      "tf32_sparse": 4128.768,
+      "fp64_tensor_dense": 43.008,
+      "fp32_simt": 86.016,
+      "fp64_simt": 43.008
+    },
+    "bandwidths_gb_s": {
+      "hbm4_per_stack_gb_s": 1638.4,
+      "hbm4_total_gb_s": 13107.2,
+      "l2_total_gb_s": 24576.0,
+      "l1_smem_uni_gb_s": 49152.0,
+      "d2d_uni_gb_s": 8000.0,
+      "d2d_bidir_gb_s": 16000.0,
+      "cpo_uni_gb_s": 1800.0,
+      "cpo_bidir_gb_s": 3600.0,
+      "pcie6_raw_uni_gb_s": 128.0,
+      "pcie6_raw_bidir_gb_s": 256.0
+    },
+    "ridge_points_boost": {
+      "fp4_dense": {
+        "hbm4": 1440.0,
+        "d2d_bidir": 1179.648,
+        "l2": 768.0,
+        "l1_smem": 384.0
+      },
+      "fp4_sparse": {
+        "hbm4": 2880.0,
+        "d2d_bidir": 2359.296,
+        "l2": 1536.0,
+        "l1_smem": 768.0
+      },
+      "fp6_dense": {
+        "hbm4": 720.0,
+        "d2d_bidir": 589.824,
+        "l2": 384.0,
+        "l1_smem": 192.0
+      },
+      "fp6_sparse": {
+        "hbm4": 1440.0,
+        "d2d_bidir": 1179.648,
+        "l2": 768.0,
+        "l1_smem": 384.0
+      },
+      "fp8_dense": {
+        "hbm4": 720.0,
+        "d2d_bidir": 589.824,
+        "l2": 384.0,
+        "l1_smem": 192.0
+      },
+      "fp8_sparse": {
+        "hbm4": 1440.0,
+        "d2d_bidir": 1179.648,
+        "l2": 768.0,
+        "l1_smem": 384.0
+      },
+      "int8_dense": {
+        "hbm4": 720.0,
+        "d2d_bidir": 589.824,
+        "l2": 384.0,
+        "l1_smem": 192.0
+      },
+      "int8_sparse": {
+        "hbm4": 1440.0,
+        "d2d_bidir": 1179.648,
+        "l2": 768.0,
+        "l1_smem": 384.0
+      },
+      "bf16_dense": {
+        "hbm4": 360.0,
+        "d2d_bidir": 294.912,
+        "l2": 192.0,
+        "l1_smem": 96.0
+      },
+      "bf16_sparse": {
+        "hbm4": 720.0,
+        "d2d_bidir": 589.824,
+        "l2": 384.0,
+        "l1_smem": 192.0
+      },
+      "fp16_dense": {
+        "hbm4": 360.0,
+        "d2d_bidir": 294.912,
+        "l2": 192.0,
+        "l1_smem": 96.0
+      },
+      "fp16_sparse": {
+        "hbm4": 720.0,
+        "d2d_bidir": 589.824,
+        "l2": 384.0,
+        "l1_smem": 192.0
+      },
+      "tf32_dense": {
+        "hbm4": 180.0,
+        "d2d_bidir": 147.456,
+        "l2": 96.0,
+        "l1_smem": 48.0
+      },
+      "tf32_sparse": {
+        "hbm4": 360.0,
+        "d2d_bidir": 294.912,
+        "l2": 192.0,
+        "l1_smem": 96.0
+      },
+      "fp64_tensor_dense": {
+        "hbm4": 3.75,
+        "d2d_bidir": 3.072,
+        "l2": 2.0,
+        "l1_smem": 1.0
+      },
+      "fp32_simt": {
+        "hbm4": 7.5,
+        "d2d_bidir": 6.144,
+        "l2": 4.0,
+        "l1_smem": 2.0
+      },
+      "fp64_simt": {
+        "hbm4": 3.75,
+        "d2d_bidir": 3.072,
+        "l2": 2.0,
+        "l1_smem": 1.0
+      }
+    },
+    "rack_summary": {
+      "name": "ENKI-Pod72",
+      "num_gpus": 72,
+      "compute_trays": 18,
+      "gpus_per_tray": 4,
+      "total_host_cpus": 36,
+      "optical_switch_trays": 9,
+      "rack_peak_fp4_dense_pflops": 1358.9544959999998,
+      "rack_peak_fp4_sparse_pflops": 2717.9089919999997,
+      "rack_peak_fp8_dense_pflops": 679.4772479999999,
+      "rack_peak_bf16_dense_pflops": 339.73862399999996,
+      "rack_hbm4_capacity_tb": 20.736,
+      "rack_hbm4_bandwidth_tb_s": 943.7184,
+      "aggregate_fabric_bidir_tb_s": 259.2,
+      "bisection_bw_tb_s": 129.6,
+      "rack_power_kw": 120.0,
+      "power_breakdown_sum_kw": 120.0,
+      "power_breakdown_kw": {
+        "gpus_72x": 100.8,
+        "host_cpus_and_ddr_36x": 9.0,
+        "optical_switch_trays_9x": 5.4,
+        "psu_conversion_and_cdu_overhead": 4.8
+      },
+      "cooling": {
+        "type": "100% Direct-to-Chip Liquid Cooling (Rack CDU)",
+        "inlet_temp_c": 30.0,
+        "outlet_temp_c": 45.0,
+        "coolant_flow_lpm": 115.0
+      }
+    },
+    "config_validation_errors": []
+  },
+  "single_gpu_comparison": [
+    {
+      "gpu": "H100 SXM5",
+      "full_name": "NVIDIA H100 SXM5 (Hopper)",
+      "hbm_gen": "HBM3",
+      "hbm_capacity_gb": 80.0,
+      "hbm_bandwidth_gb_s": 3350.0,
+      "fabric_bidir_gb_s": 900.0,
+      "d2d_bidir_gb_s": 0.0,
+      "tdp_watts": 700.0,
+      "fp4_dense_tflops": 0.0,
+      "fp4_sparse_tflops": 0.0,
+      "fp8_dense_tflops": 1979.0,
+      "bf16_dense_tflops": 989.5,
+      "fp4_tflops_per_watt": 0.0,
+      "fp8_tflops_per_watt": 2.827,
+      "ridge_fp4_hbm": 590.7,
+      "ridge_fp8_hbm": 590.7,
+      "ridge_bf16_hbm": 295.4
+    },
+    {
+      "gpu": "B200 SXM",
+      "full_name": "NVIDIA B200 SXM (Blackwell)",
+      "hbm_gen": "HBM3e",
+      "hbm_capacity_gb": 192.0,
+      "hbm_bandwidth_gb_s": 8000.0,
+      "fabric_bidir_gb_s": 1800.0,
+      "d2d_bidir_gb_s": 10000.0,
+      "tdp_watts": 1000.0,
+      "fp4_dense_tflops": 9000.0,
+      "fp4_sparse_tflops": 18000.0,
+      "fp8_dense_tflops": 4500.0,
+      "bf16_dense_tflops": 2250.0,
+      "fp4_tflops_per_watt": 9.0,
+      "fp8_tflops_per_watt": 4.5,
+      "ridge_fp4_hbm": 1125.0,
+      "ridge_fp8_hbm": 562.5,
+      "ridge_bf16_hbm": 281.2
+    },
+    {
+      "gpu": "ENKI-1",
+      "full_name": "ENKI-1 (ENKI-100)",
+      "hbm_gen": "HBM3e",
+      "hbm_capacity_gb": 192.0,
+      "hbm_bandwidth_gb_s": 8192.0,
+      "fabric_bidir_gb_s": 1800.0,
+      "d2d_bidir_gb_s": 10000.0,
+      "tdp_watts": 1000.0,
+      "fp4_dense_tflops": 10066.33,
+      "fp4_sparse_tflops": 20132.66,
+      "fp8_dense_tflops": 5033.16,
+      "bf16_dense_tflops": 2516.58,
+      "fp4_tflops_per_watt": 10.066,
+      "fp8_tflops_per_watt": 5.033,
+      "ridge_fp4_hbm": 1228.8,
+      "ridge_fp8_hbm": 614.4,
+      "ridge_bf16_hbm": 307.2
+    },
+    {
+      "gpu": "ENKI-2",
+      "full_name": "ENKI-2 (ENKI-200)",
+      "hbm_gen": "HBM4",
+      "hbm_capacity_gb": 288.0,
+      "hbm_bandwidth_gb_s": 13107.2,
+      "fabric_bidir_gb_s": 3600.0,
+      "d2d_bidir_gb_s": 16000.0,
+      "tdp_watts": 1400.0,
+      "fp4_dense_tflops": 18874.37,
+      "fp4_sparse_tflops": 37748.74,
+      "fp8_dense_tflops": 9437.18,
+      "bf16_dense_tflops": 4718.59,
+      "fp4_tflops_per_watt": 13.482,
+      "fp8_tflops_per_watt": 6.741,
+      "ridge_fp4_hbm": 1440.0,
+      "ridge_fp8_hbm": 720.0,
+      "ridge_bf16_hbm": 360.0
+    }
+  ],
+  "rack_cluster_comparison": [
+    {
+      "model": "Llama-3 405B (MXFP4)",
+      "short_model": "Llama-3 405B",
+      "parallelism": "TP=8, PP=1, EP=1, DP=9",
+      "gb200_nvl72": {
+        "cluster": "NVIDIA GB200 NVL72 (72\u00d7 B200)",
+        "model": "Llama-3 405B (MXFP4)",
+        "short_model": "Llama-3 405B",
+        "parallelism": "TP=8, PP=1, EP=1, DP=9",
+        "dp_replicas": 9,
+        "rack_batch_size": 576,
+        "weight_gb_per_gpu": 26.89,
+        "kv_gb_per_gpu": 4.23,
+        "hbm_footprint_pct": 16.21,
+        "ttft_ms": 3439.82,
+        "rack_prefill_tok_s": 342939.0,
+        "itl_ms": 6.404,
+        "per_user_tok_s": 156.2,
+        "rack_decode_tok_s": 89949.5,
+        "comm_overhead_pct": 20.52,
+        "decode_tok_s_per_kw": 749.6,
+        "prefill_tok_s_per_kw": 2857.8,
+        "rack_power_kw": 120.0
+      },
+      "enki_pod72": {
+        "cluster": "ENKI-Pod72 (72\u00d7 ENKI-2)",
+        "model": "Llama-3 405B (MXFP4)",
+        "short_model": "Llama-3 405B",
+        "parallelism": "TP=8, PP=1, EP=1, DP=9",
+        "dp_replicas": 9,
+        "rack_batch_size": 576,
+        "weight_gb_per_gpu": 26.89,
+        "kv_gb_per_gpu": 4.23,
+        "hbm_footprint_pct": 10.81,
+        "ttft_ms": 1594.79,
+        "rack_prefill_tok_s": 739687.2,
+        "itl_ms": 3.836,
+        "per_user_tok_s": 260.7,
+        "rack_decode_tok_s": 150137.4,
+        "comm_overhead_pct": 20.41,
+        "decode_tok_s_per_kw": 1251.1,
+        "prefill_tok_s_per_kw": 6164.1,
+        "rack_power_kw": 120.0
+      },
+      "speedup_decode": 1.67,
+      "speedup_prefill": 2.16,
+      "efficiency_gain_tok_per_kw": 1.67
+    },
+    {
+      "model": "Frontier 1.8T MoE (MXFP4)",
+      "short_model": "1.8T MoE",
+      "parallelism": "TP=4, PP=1, EP=6, DP=3",
+      "gb200_nvl72": {
+        "cluster": "NVIDIA GB200 NVL72 (72\u00d7 B200)",
+        "model": "Frontier 1.8T MoE (MXFP4)",
+        "short_model": "1.8T MoE",
+        "parallelism": "TP=4, PP=1, EP=6, DP=3",
+        "dp_replicas": 3,
+        "rack_batch_size": 384,
+        "weight_gb_per_gpu": 47.59,
+        "kv_gb_per_gpu": 32.21,
+        "hbm_footprint_pct": 41.56,
+        "ttft_ms": 3581.51,
+        "rack_prefill_tok_s": 219581.2,
+        "itl_ms": 15.208,
+        "per_user_tok_s": 65.8,
+        "rack_decode_tok_s": 25250.0,
+        "comm_overhead_pct": 16.59,
+        "decode_tok_s_per_kw": 210.4,
+        "prefill_tok_s_per_kw": 1829.8,
+        "rack_power_kw": 120.0
+      },
+      "enki_pod72": {
+        "cluster": "ENKI-Pod72 (72\u00d7 ENKI-2)",
+        "model": "Frontier 1.8T MoE (MXFP4)",
+        "short_model": "1.8T MoE",
+        "parallelism": "TP=4, PP=1, EP=6, DP=3",
+        "dp_replicas": 3,
+        "rack_batch_size": 384,
+        "weight_gb_per_gpu": 47.59,
+        "kv_gb_per_gpu": 32.21,
+        "hbm_footprint_pct": 27.71,
+        "ttft_ms": 1732.64,
+        "rack_prefill_tok_s": 453891.7,
+        "itl_ms": 8.966,
+        "per_user_tok_s": 111.5,
+        "rack_decode_tok_s": 42830.6,
+        "comm_overhead_pct": 16.75,
+        "decode_tok_s_per_kw": 356.9,
+        "prefill_tok_s_per_kw": 3782.4,
+        "rack_power_kw": 120.0
+      },
+      "speedup_decode": 1.7,
+      "speedup_prefill": 2.07,
+      "efficiency_gain_tok_per_kw": 1.7
+    },
+    {
+      "model": "Frontier 10T MoE (MXFP4)",
+      "short_model": "10T MoE",
+      "parallelism": "TP=4, PP=2, EP=9, DP=1",
+      "gb200_nvl72": {
+        "cluster": "NVIDIA GB200 NVL72 (72\u00d7 B200)",
+        "model": "Frontier 10T MoE (MXFP4)",
+        "short_model": "10T MoE",
+        "parallelism": "TP=4, PP=2, EP=9, DP=1",
+        "dp_replicas": 1,
+        "rack_batch_size": 256,
+        "weight_gb_per_gpu": 83.23,
+        "kv_gb_per_gpu": 42.95,
+        "hbm_footprint_pct": 65.72,
+        "ttft_ms": 6320.44,
+        "rack_prefill_tok_s": 82951.2,
+        "itl_ms": 22.956,
+        "per_user_tok_s": 43.6,
+        "rack_decode_tok_s": 11151.8,
+        "comm_overhead_pct": 13.49,
+        "decode_tok_s_per_kw": 92.9,
+        "prefill_tok_s_per_kw": 691.3,
+        "rack_power_kw": 120.0
+      },
+      "enki_pod72": {
+        "cluster": "ENKI-Pod72 (72\u00d7 ENKI-2)",
+        "model": "Frontier 10T MoE (MXFP4)",
+        "short_model": "10T MoE",
+        "parallelism": "TP=4, PP=2, EP=9, DP=1",
+        "dp_replicas": 1,
+        "rack_batch_size": 256,
+        "weight_gb_per_gpu": 83.23,
+        "kv_gb_per_gpu": 42.95,
+        "hbm_footprint_pct": 43.81,
+        "ttft_ms": 3061.35,
+        "rack_prefill_tok_s": 171260.3,
+        "itl_ms": 13.313,
+        "per_user_tok_s": 75.1,
+        "rack_decode_tok_s": 19229.9,
+        "comm_overhead_pct": 12.83,
+        "decode_tok_s_per_kw": 160.2,
+        "prefill_tok_s_per_kw": 1427.2,
+        "rack_power_kw": 120.0
+      },
+      "speedup_decode": 1.72,
+      "speedup_prefill": 2.06,
+      "efficiency_gain_tok_per_kw": 1.72
+    }
+  ]
+}

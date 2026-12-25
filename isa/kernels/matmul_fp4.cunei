@@ -1,0 +1,36 @@
+; =============================================================================
+; NAM / ENKI-1 CUNEI Kernel: Tiled OCP MXFP4 Matrix Multiply-Accumulate
+; File: isa/kernels/matmul_fp4.cunei
+; Computes: C[16x16] = A[16x64] * B[64x16] + C[16x16]
+; K-dimension tiled into 2 stages (K_tile = 32 = OCP MX block size)
+; Uses async TMA double-buffering + Transformer Engine v2 dynamic quantization
+; =============================================================================
+
+; Stage 0: Async TMA load of initial C accumulator and K-tile 0 (A0, B0)
+TMA.LOAD.ASYNC T0, G2, [0, 0]   ; Load C_init [16x16] -> TMEM T0
+TMA.LOAD.ASYNC S0, G0, [0, 0]   ; Load A_tile0 [16x32] -> SMEM S0
+TMA.LOAD.ASYNC S1, G1, [0, 0]   ; Load B_tile0 [32x16] -> SMEM S1
+BAR.SYNC 0                      ; Wait for C_init, A_tile0, B_tile0
+
+; Stage 1: Prefetch K-tile 1 (A1, B1) while computing K-tile 0
+TMA.LOAD.ASYNC S2, G0, [0, 1]   ; Prefetch A_tile1 [16x32] -> SMEM S2
+TMA.LOAD.ASYNC S3, G1, [1, 0]   ; Prefetch B_tile1 [32x16] -> SMEM S3
+
+; Quantize K-tile 0 to OCP MXFP4 (E2M1 + E8M0 shared scale per 32 elements)
+TE.QUANT Q0, S0, 32             ; Q0 = MXFP4(A_tile0)
+TE.QUANT Q1, S1, 32             ; Q1 = MXFP4(B_tile0)
+
+; 5th-Gen Tensor Core MXFP4 MMA: T0 += Q0 * Q1 (FP32 accumulation in TMEM)
+MMA.MXFP4 T0, Q0, Q1
+
+; Wait for prefetched K-tile 1 to land in SMEM
+BAR.SYNC 1
+
+; Quantize K-tile 1 and accumulate into T0
+TE.QUANT Q2, S2, 32             ; Q2 = MXFP4(A_tile1)
+TE.QUANT Q3, S3, 32             ; Q3 = MXFP4(B_tile1)
+MMA.MXFP4 T0, Q2, Q3            ; T0 += Q2 * Q3
+
+; Write final FP32 accumulator tile back to Global HBM
+TMA.STORE G2, T0, [0, 0]
+HALT

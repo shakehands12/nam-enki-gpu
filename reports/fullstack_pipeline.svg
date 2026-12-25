@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360">
+<defs>
+  <marker id="arrB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#58a6ff"/>
+  </marker>
+  <marker id="arrG" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#3fb950"/>
+  </marker>
+  <marker id="arrA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+    <path d="M 0 1 L 10 5 L 0 9 z" fill="#d29922"/>
+  </marker>
+</defs>
+<style>
+  .sans { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .title { font-size: 18px; font-weight: 700; fill: #e6edf3; }
+  .sub { font-size: 12px; fill: #8b949e; }
+  .stage { font-size: 10px; font-weight: 700; letter-spacing: 0.9px; fill: #8b949e; }
+  .bhdr { font-size: 13px; font-weight: 700; fill: #e6edf3; }
+  .bsub { font-size: 10.5px; fill: #8b949e; }
+  .code { font-size: 10px; fill: #58a6ff; }
+  .ok { font-size: 10px; font-weight: 700; fill: #3fb950; }
+  .amb { font-size: 10px; font-weight: 700; fill: #d29922; }
+</style>
+<rect width="1200" height="360" rx="12" fill="#0d1117"/>
+<rect x="1" y="1" width="1198" height="358" rx="11" fill="none" stroke="#30363d" stroke-width="1"/>
+<text x="28" y="34" class="sans title">NAM / ENKI-1 End-to-End Software-to-Silicon Pipeline</text>
+<text x="28" y="54" class="sans sub">Python @nam.kernel source compiled via namc to 64-bit CUNEI machine code, executed on Verilator RTL and synthesized with Yosys 0.52</text>
+<text x="28" y="88" class="mono stage">1. PYTHON KERNEL</text>
+<rect x="28" y="98" width="144" height="206" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+<rect x="28" y="98" width="144" height="3" rx="1.5" fill="#58a6ff"/>
+<text x="100" y="128" text-anchor="middle" class="sans bhdr">@nam.kernel</text>
+<text x="100" y="148" text-anchor="middle" class="mono code">demo_end_to_end.py</text>
+<line x1="42" y1="162" x2="158" y2="162" stroke="#21262d"/>
+<text x="100" y="186" text-anchor="middle" class="sans bsub">saxpy / fma</text>
+<text x="100" y="206" text-anchor="middle" class="sans bsub">quant_hadamard</text>
+<text x="100" y="226" text-anchor="middle" class="sans bsub">matmul_fp4_had</text>
+<text x="100" y="246" text-anchor="middle" class="sans bsub">loop + swiglu</text>
+<text x="100" y="284" text-anchor="middle" class="mono ok">6/6 Silicon Kernels</text>
+<line x1="172" y1="201" x2="196" y2="201" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrB)"/>
+<text x="202" y="88" class="mono stage">2. COMPILER</text>
+<rect x="202" y="98" width="140" height="206" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+<rect x="202" y="98" width="140" height="3" rx="1.5" fill="#58a6ff"/>
+<text x="272" y="128" text-anchor="middle" class="sans bhdr">namc v2.0</text>
+<text x="272" y="148" text-anchor="middle" class="mono code">nam/compiler.py</text>
+<line x1="216" y1="162" x2="328" y2="162" stroke="#21262d"/>
+<text x="272" y="186" text-anchor="middle" class="sans bsub">AST → IR Optimizer</text>
+<text x="272" y="206" text-anchor="middle" class="sans bsub">for Loop Lowering</text>
+<text x="272" y="226" text-anchor="middle" class="sans bsub">SwiGLU / SiLU Ops</text>
+<text x="272" y="246" text-anchor="middle" class="sans bsub">H32 Flag Lowering</text>
+<text x="272" y="284" text-anchor="middle" class="mono ok">10/10 Tests PASS</text>
+<line x1="342" y1="201" x2="366" y2="201" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrB)"/>
+<text x="372" y="88" class="mono stage">3. CUNEI ISA</text>
+<rect x="372" y="98" width="144" height="206" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+<rect x="372" y="98" width="144" height="3" rx="1.5" fill="#d29922"/>
+<text x="444" y="128" text-anchor="middle" class="sans bhdr">CUNEI v2.0</text>
+<text x="444" y="148" text-anchor="middle" class="mono amb">.cunei → .hex</text>
+<line x1="386" y1="162" x2="502" y2="162" stroke="#21262d"/>
+<text x="444" y="186" text-anchor="middle" class="sans bsub">16 Fixed Opcodes</text>
+<text x="444" y="206" text-anchor="middle" class="sans bsub">LOOP.DEC / BNEZ</text>
+<text x="444" y="226" text-anchor="middle" class="sans bsub">ACT.SILU / VSUB</text>
+<text x="444" y="246" text-anchor="middle" class="sans bsub">Labels + Linter</text>
+<text x="444" y="284" text-anchor="middle" class="mono ok">17/17 Tests PASS</text>
+<line x1="516" y1="201" x2="540" y2="201" stroke="#d29922" stroke-width="2" marker-end="url(#arrA)"/>
+<text x="546" y="88" class="mono stage">4. ENKI-1 SOC RTL (enki1_soc_top.sv)</text>
+<rect x="546" y="98" width="384" height="206" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.2"/>
+<rect x="562" y="112" width="352" height="30" rx="5" fill="#0d1117" stroke="#30363d"/>
+<text x="738" y="131" text-anchor="middle" class="mono" font-size="10" fill="#e6edf3">AXI4-Lite CSR · JTAG/DFT/PMU (0xE4C1_0001)</text>
+<rect x="562" y="156" width="96" height="86" rx="6" fill="#0d1117" stroke="#30363d"/>
+<text x="610" y="183" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#e6edf3">cunei_</text>
+<text x="610" y="198" text-anchor="middle" class="mono" font-size="10.5" font-weight="700" fill="#e6edf3">decoder</text>
+<text x="610" y="222" text-anchor="middle" class="mono code">LTP 11 · SAT✓</text>
+<line x1="658" y1="199" x2="674" y2="199" stroke="#58a6ff" stroke-width="1.8" marker-end="url(#arrB)"/>
+<rect x="678" y="156" width="118" height="86" rx="6" fill="#0d1117" stroke="#d29922"/>
+<text x="737" y="180" text-anchor="middle" class="mono amb">fwht_h32_unit</text>
+<text x="737" y="197" text-anchor="middle" class="mono" font-size="9.5" fill="#e6edf3">+ ocp_mx_quant</text>
+<text x="737" y="222" text-anchor="middle" class="mono ok">0 Mul · LTP 38</text>
+<line x1="796" y1="199" x2="812" y2="199" stroke="#d29922" stroke-width="1.8" marker-end="url(#arrA)"/>
+<rect x="816" y="156" width="98" height="86" rx="6" fill="#0d1117" stroke="#3fb950"/>
+<text x="865" y="180" text-anchor="middle" class="mono ok">8-Stage</text>
+<text x="865" y="197" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#e6edf3">Tensor Core</text>
+<text x="865" y="222" text-anchor="middle" class="mono ok">LTP = 69</text>
+<rect x="562" y="256" width="352" height="32" rx="5" fill="#0d1117" stroke="#30363d"/>
+<text x="738" y="276" text-anchor="middle" class="mono" font-size="10" fill="#8b949e">hbm_ctrl (LTP 45) · fp32_fma (LTP 63) · SoC LTP 86</text>
+<path d="M 930 168 L 952 168 L 952 146 L 970 146" fill="none" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrB)"/>
+<path d="M 930 232 L 952 232 L 952 254 L 970 254" fill="none" stroke="#3fb950" stroke-width="2" marker-end="url(#arrG)"/>
+<text x="976" y="88" class="mono stage">5. SILICON &amp; SYNTHESIS</text>
+<rect x="976" y="98" width="196" height="96" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+<rect x="976" y="98" width="196" height="3" rx="1.5" fill="#58a6ff"/>
+<text x="1074" y="124" text-anchor="middle" class="sans bhdr">Verilator 5.032 RTL</text>
+<text x="1074" y="144" text-anchor="middle" class="mono code">enki1_rtl_sim</text>
+<text x="1074" y="163" text-anchor="middle" class="sans bsub">.vcd Waveforms + PMU</text>
+<text x="1074" y="182" text-anchor="middle" class="mono ok">6/6 Kernels PASS</text>
+<rect x="976" y="208" width="196" height="96" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
+<rect x="976" y="208" width="196" height="3" rx="1.5" fill="#3fb950"/>
+<text x="1074" y="234" text-anchor="middle" class="sans bhdr">Yosys 0.52 Netlist</text>
+<text x="1074" y="254" text-anchor="middle" class="mono amb">691,845 gates · LTP 86</text>
+<text x="1074" y="273" text-anchor="middle" class="sans bsub">GL-Sim 24/24 (Dec+FWHT)</text>
+<text x="1074" y="292" text-anchor="middle" class="mono ok">SAT Formal Equiv PASS</text>
+<text x="28" y="338" class="sans sub">Also verified by native Icarus Verilog 12.0 (11/11 RTL suites, 63/63 checks PASS) · Reproducible via sim/showcase_svgs.py</text>
+</svg>

@@ -1,0 +1,28 @@
+; =============================================================================
+; NAM / ENKI-1 CUNEI Kernel: Mini FlashAttention (Single-Tile Fused Attention)
+; File: isa/kernels/flash_attention_mini.cunei
+; Computes: O[16x16] = Softmax((Q[16x16] * K[16x16]^T) / sqrt(16)) * V[16x16]
+; All intermediate scores (S, P) stay on-chip in TMEM — zero HBM round-trips!
+; =============================================================================
+
+; Async TMA load Q, K, V tiles from HBM into SMEM
+TMA.LOAD.ASYNC S0, G0, [0, 0]   ; Load Q [16x16] -> SMEM S0
+TMA.LOAD.ASYNC S1, G1, [0, 0]   ; Load K [16x16] -> SMEM S1
+TMA.LOAD.ASYNC S2, G2, [0, 0]   ; Load V [16x16] -> SMEM S2
+BAR.SYNC 0                      ; Wait for Q, K, V arrival
+
+; Attention scores: T0 = Q * K^T (BF16 Tensor Core MMA with TRANS_B + ZERO_ACC)
+MMA.BF16.NT.ZERO T0, S0, S1
+
+; Scale scores by 1 / sqrt(d_k) = 1 / sqrt(16) = 0.25 (exact BF16 immediate)
+VMUL.F32 T0, T0, #0.25
+
+; Numerically stable row-wise Softmax via SM SFU: T1 = Softmax(T0)
+SOFTMAX.ROW T1, T0
+
+; Context projection: T2 = P * V (BF16 Tensor Core MMA, FP32 accumulate)
+MMA.BF16.ZERO T2, T1, S2
+
+; Store final attention output O from TMEM to Global HBM
+TMA.STORE G3, T2, [0, 0]
+HALT
