@@ -25,6 +25,7 @@ RTL_FILES=(
     rtl/pkg/enki_pkg.sv
     rtl/sm/cunei_decoder.sv
     rtl/arith/fp32_fma_pipe.sv
+    rtl/arith/softmax_row_unit.sv
     rtl/tensor_core/fwht_h32_unit.sv
     rtl/tensor_core/ocp_mx_quantizer.sv
     rtl/tensor_core/mx_tensor_core.sv

@@ -2,7 +2,7 @@
 
 > **Dil / Language / 语言:** [English](learning_guide.md) | **Türkçe** | [简体中文](learning_guide_zh.md)
 
-Hoş geldin! Bu proje, yalnızca teorik dokümanlardan ibaret değil; CUDA'ya rakip **NAM** hesaplama platformu üzerinde çalışan **ENKI-1** (Blackwell B200 sınıfı) ve **ENKI-2** (Rubin sınıfı) veri merkezi GPU'larının mimari tasarımından sentezlenebilir **SystemVerilog RTL**'ine, gerçek **Yosys 0.52 Tam-SoC ASIC sentezinden (`LTP = 86`, 11/11 modül `< 100`) + SAT Biçimsel Eşdeğerlik Kanıtından** **Verilator 5.032 C++ RTL silikon simülasyonuna**, 16-opcode 64-bit **`CUNEI v2.0`** GPU assembly dilimizden **`namc v2.0`** Python derleyicimize kadar tüm katmanları **çalıştırıp deneyebileceğin** canlı bir donanım laboratuvarıdır (**133/133** otomatik kontrol + **81/81 `$equiv`** SAT kanıtlı).
+Hoş geldin! Bu proje, yalnızca teorik dokümanlardan ibaret değil; CUDA'ya rakip **NAM** hesaplama platformu üzerinde çalışan **ENKI-1** (Blackwell B200 sınıfı) ve **ENKI-2** (Rubin sınıfı) veri merkezi GPU'larının mimari tasarımından sentezlenebilir **SystemVerilog RTL**'ine, gerçek **Yosys 0.52 Tam-SoC ASIC sentezinden (`LTP = 87`, 12/12 modül `< 100`) + SAT Biçimsel Eşdeğerlik Kanıtından** **Verilator 5.032 C++ RTL silikon simülasyonuna** (uçtan uca **1 katmanlı Mini-Transformer** dahil), 16-opcode 64-bit **`CUNEI v2.0`** GPU assembly dilimizden **`namc v2.0`** Python derleyicimize kadar tüm katmanları **çalıştırıp deneyebileceğin** canlı bir donanım laboratuvarıdır (**146/146** otomatik kontrol + **81/81 `$equiv`** SAT kanıtlı).
 
 Aşağıdaki 7 adımı sırayla izleyerek modern bir yapay zeka GPU'sunun içeriden dışarıya nasıl tasarlandığını, sentezlendiğini ve çalıştırıldığını uygulamalı olarak öğrenebilirsin.
 
@@ -51,9 +51,9 @@ Bir çip fikri kağıttan silikona **SystemVerilog (RTL)** ile dökülür. `rtl/
 - `rtl/tensor_core/fwht_h32_unit.sv` & `ocp_mx_quantizer.sv`: Çarpıcısız 32-noktalı Walsh-Hadamard kelebek birimi ve donanımsal Transformer Engine v2 MXFP4 kuantalayıcısı.
 - `rtl/sm/cunei_decoder.sv`, `warp_scheduler.sv`, `streaming_multiprocessor.sv`: 64-bit `CUNEI` komut çözücü, çift-dağıtımlı (dual-issue) GTO warp zamanlayıcı + scoreboard ve SM yürütme birimi.
 - `rtl/memory/hbm_controller.sv`, `l2_cache_slice.sv` & `rtl/interconnect/d2d_bridge.sv`: 16-bankalı açık-sayfa HBM denetleyicisi + Hamming(39,32) SECDED ECC, MESI L2 dilimi ve 512-bit kredi + CRC-16 yeniden iletimli `EnkiBridge-10T` D2D köprüsü.
-- `rtl/top/enki1_soc_top.sv`: Tüm alt sistemleri AXI4-Lite ve JTAG/PMU (`IDCODE=0xE4C10001`) ile birleştiren entegre SoC üst modülü.
+- `rtl/top/enki1_soc_top.sv`: SM yürütme birimini, 32-şeritli senkron `VTILE`/`QTILE` döşeme bankalarını (`0x050..0x05C`), Tensor Core'u, Hadamard kuantalayıcısını, donanımsal IEEE-754 `softmax_row_unit.sv`'yi, HBM denetleyicisini, AXI4-Lite ve JTAG/PMU'yu (`IDCODE=0xE4C10001`) birleştiren entegre SoC üst modülü.
 
-**Hemen çalıştır (11 paket / 63 kontrol PASS):**
+**Hemen çalıştır (12 paket / 71 kontrol PASS):**
 ```bash
 cd <repo-dizini>  # klonladığın NAM / ENKI proje klasörüne gir
 bash tb/run_rtl_tests.sh
@@ -66,10 +66,10 @@ bash tb/run_rtl_tests.sh
 RTL'in yalnızca simülasyonda çalışması yetmez; gerçek mantık kapılarına (`NAND`, `NOR`, `XOR`, `MUX`, `DFF`) sentezlenip kritik yol derinliğinin (**Longest Topological Path — LTP**) kapatılması gerekir:
 
 - **Faz 5 (Önce):** `mx_tensor_core.sv` zincirleme kombinasyonel FP32 toplayıcılar kullanıyordu → **`LTP = 784`**, **`332.227` kapı**.
-- **Faz 6 → Faz 7 (Tam-SoC Zamanlama Kapanışı — 11 Modülün Tamamı `< 100` LTP!):** `mx_tensor_core` (8 aşamalı Block-FP), `ocp_mx_quantizer`, `hbm_controller` ve `fp32_fma_pipe` yeniden boru hatlandırıldı:
-  - **`enki1_soc_top` (Tüm SoC)**: **`LTP: 784 → 308 → 86`** (**9,12× daha hızlı**, kesin `< 100`!), `691.845` hücre, `50.057` DFF.
+- **Faz 6 → Faz 8 (Tam-SoC Zamanlama Kapanışı — 12 Modülün Tamamı `< 100` LTP!):** `mx_tensor_core` (8 aşamalı Block-FP), `ocp_mx_quantizer`, `hbm_controller`, `fp32_fma_pipe` boru hatlandırıldı ve donanımsal `softmax_row_unit` (`LTP = 39`, `12.137` hücre, `1.115` DFF) eklendi:
+  - **`enki1_soc_top` (Tüm SoC)**: **`LTP: 784 → 308 → 87`** (**9,01× daha hızlı**, kesin `< 100`!), `831.504` hücre, `63.296` DFF.
   - **`mx_tensor_core`**: **`LTP: 784 → 69`** (**11,36×**), `56.326` hücre (`5,90×` daha küçük), `3.167` DFF.
-  - **`ocp_mx_quantizer`**: **`308 → 81`** (`3,80×`), **`hbm_controller`**: **`275 → 45`** (`6,11×`), **`fp32_fma_pipe`**: **`139 → 63`** (`2,21×`).
+  - **`ocp_mx_quantizer`**: **`308 → 81`** (`3,80×`), **`hbm_controller`**: **`275 → 45`** (`6,11×`), **`fp32_fma_pipe`**: **`139 → 63`** (`2,21×`), **`softmax_row_unit`**: **`LTP = 39`**.
   - **Sentez Sonrası Kapı-Düzeyi Simülasyon (24/24 PASS):** `cunei_decoder_gates.v` (**18/18 PASS**, 16 CUNEI v2.0 opcode) + `fwht_h32_unit_gates.v` (**6/6 PASS**, 32/32 şerit bit-kesin).
   - **Yosys SAT Biçimsel Eşdeğerlik Kanıtı (`synth/run_formal_equiv.sh`):** **81/81 `$equiv` hücresi SAT ile kanıtlandı** (`cunei_decoder` RTL === sentezlenmiş kapılar, tüm $2^{65}$ girdi için).
 
@@ -106,12 +106,13 @@ NVIDIA'nın **PTX + CUDA** ikilisine karşılık **NAM** platformunda 16-opcode 
 python3 isa/run_kernels.py
 python3 -m unittest discover -s isa/tests -v        # 17/17 PASS
 
-# 2. Verilator 5.032 C++ RTL simülatörünü derle ve uçtan uca 6 silikon çekirdeğini çalıştır
+# 2. Verilator 5.032 C++ RTL simülatörünü derle, 6 çekirdeği ve Faz 8 Mini-Transformer A/B testini çalıştır
 bash verilator/build_verilator.sh
 python3 nam/demo_end_to_end.py                      # saxpy, fma, quant_hadamard, matmul_fp4_had, loop_accum, swiglu + .vcd
-python3 -m unittest discover -s nam/tests -v        # 10/10 PASS
+python3 nam/mini_transformer_silicon.py             # 1 katmanlı Mini-Transformer A/B gerçek Verilator RTL'de!
+python3 -m unittest discover -s nam/tests -v        # 15/15 PASS
 ```
-*Öne çıkan doğrulama:* `matmul_fp4_had_silicon` (`tc_active_cycles=9`), `loop_accum_silicon` (Python `for` döngüsü → donanımsal `LOOP.DEC`, `cycles=78`, `inst_retired=15`) ve `swiglu_silicon` (`VSUB.F32` + `ACT.SILU` + `VMUL.F32`, `cycles=63`) dahil **6/6 silikon çekirdeği** gerçek Verilator ENKI-1 RTL'inde `abs_err=0.00` ile geçer ve `.vcd` dalga formlarını kaydeder.
+*Öne çıkan doğrulama:* 6/6 silikon çekirdeği `abs_err=0.00` ile geçer; ayrıca **`nam/mini_transformer_silicon.py`** tam bir 1 katmanlı Transformer'ı (`d_model=32, seq_len=4, d_ff=32`, Self-Attention + donanımsal `SOFTMAX.ROW` + SwiGLU FFN) %100 Verilator RTL'de (`156` dispatch/mod) çalıştırır: ENKI `TE.QUANT.HAD.HS`, Çıktı `Y` MSE'sini **2,40×** (`+3,81 dB` True FP32'ye göre; Hard-SiLU referansına göre **2,29×**) ve Dikkat (Attention) MSE'sini **35,87×** (`CosSim 0,7896 → 0,9946`) azaltır.
 
 ---
 
@@ -137,14 +138,14 @@ xdg-open reports/dashboard.html
 ## Adım 7: Mühendislik Dürüstlüğü — Kapsam ve Sınırlar
 
 Bu depo gerçek bir **dijital ön-uç (digital front-end)** ve mimari/derleyici laboratuvarıdır; ancak TSMC'de hemen maskeye (tape-out) gönderilecek fiziksel bir GDSII değildir:
-- **Gerçek olanlar:** Icarus Verilog 12.0'da 11/11 geçen sentezlenebilir SystemVerilog RTL (`63/63`), Tam-SoC Zamanlama Kapanışı (`enki1_soc_top` `LTP = 86`, 11/11 modül `< 100`) sağlayan gerçek Yosys 0.52 kapı-düzeyi netlist'leri, `24/24` sentez sonrası GL-Sim (`cunei_decoder` 18/18 + `fwht_h32_unit` 6/6), Yosys SAT Biçimsel Eşdeğerlik Kanıtı (`81/81 $equiv`), yerel Verilator 5.032 C++ RTL yürütmesi (`6/6` çekirdek + `.vcd`), çalışan `namc v2.0` derleyicisi ve tekrarlanabilir Hadamard MXFP4 deneyi (**133/133** kontrol + SAT Kanıtı PASS).
+- **Gerçek olanlar:** Icarus Verilog 12.0'da 12/12 geçen sentezlenebilir SystemVerilog RTL (`71/71`), Tam-SoC Zamanlama Kapanışı (`enki1_soc_top` `LTP = 87`, 12/12 modül `< 100`, `softmax_row_unit` `LTP = 39` dahil) sağlayan gerçek Yosys 0.52 kapı-düzeyi netlist'leri, `24/24` sentez sonrası GL-Sim (`cunei_decoder` 18/18 + `fwht_h32_unit` 6/6), Yosys SAT Biçimsel Eşdeğerlik Kanıtı (`81/81 $equiv`), yerel Verilator 5.032 C++ RTL yürütmesi (`6/6` çekirdek + 1 katmanlı Mini-Transformer A/B + `.vcd`), çalışan `namc v2.0` derleyicisi ve tekrarlanabilir Hadamard MXFP4 deneyi (**146/146** kontrol + SAT Kanıtı PASS).
 - **Kapsam dışı (fiziksel arka-uç) olanlar:** Ticari 4nm/3nm PDK ile Place-and-Route (PnR) / post-route STA / CTS / IR-drop / DRC-LVS, 160 tam SM + 128 MB SRAM makrosu fiziksel yerleşimi, transistör-düzeyi analog HBM3e/HBM4, 200G PAM4 SerDes ve silikon fotonik CPO PHY devreleri.
 
-> **Yapay Zeka Destekli Mühendislik Şeffaflığı:** Bu depo, insan mimari yönlendirmesi, araştırma kapsamı ve kalite denetimi altında yapay zeka destekli mühendislik iş akışlarıyla geliştirilmiştir. Bu rehberdeki her metrik ve iddia, deterministik yerel EDA araçları (`iverilog 12.0`, `verilator 5.032`, `yosys 0.52` + SAT eşdeğerlik) ve kendinizin de tekrar çalıştırabileceği 133/133 otomatik kontrol ile doğrulanmıştır.
+> **Yapay Zeka Destekli Mühendislik Şeffaflığı:** Bu depo, insan mimari yönlendirmesi, araştırma kapsamı ve kalite denetimi altında yapay zeka destekli mühendislik iş akışlarıyla geliştirilmiştir. Bu rehberdeki her metrik ve iddia, deterministik yerel EDA araçları (`iverilog 12.0`, `verilator 5.032`, `yosys 0.52` + SAT eşdeğerlik) ve kendinizin de tekrar çalıştırabileceği 146/146 otomatik kontrol ile doğrulanmıştır.
 
 ---
 
-## Hızlı Komut Özeti (133/133 Kontrol + SAT Kanıtı)
+## Hızlı Komut Özeti (146/146 Kontrol + SAT Kanıtı)
 
 | Ne Yapmak İstiyorsun? | Komut (`make` varsa / doğrudan) |
 | :--- | :--- |

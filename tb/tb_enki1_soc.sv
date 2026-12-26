@@ -121,7 +121,29 @@ module tb_enki1_soc;
         end
     endtask
 
-    logic [31:0] rd_val;
+    logic [31:0] rd_val, sm_p0, sm_p1, sm_p2, sm_p3, qt_w0;
+    integer vi;
+    real rp0, rp1, rp2, rp3, rsum;
+
+    function automatic real fp32_to_real(input logic [31:0] f);
+        real m, r;
+        int e, k;
+        begin
+            if (f[30:23] == 8'd0) begin
+                fp32_to_real = 0.0;
+            end else begin
+                m = 1.0 + ($itor(f[22:0]) / 8388608.0);
+                e = f[30:23] - 127;
+                r = m;
+                if (e > 0) begin
+                    for (k = 0; k < e; k = k + 1) r = r * 2.0;
+                end else if (e < 0) begin
+                    for (k = 0; k < -e; k = k + 1) r = r * 0.5;
+                end
+                fp32_to_real = f[31] ? -r : r;
+            end
+        end
+    endfunction
 
     initial begin
         rst_n = 1'b0;
@@ -211,6 +233,76 @@ module tb_enki1_soc;
         check_eq("SOC_CUNEI_V2_VSUB_3.0", rd_val, 32'h4040_0000);
         axi_read(12'h024, rd_val);
         check_eq("SOC_CUNEI_V2_ACT_SILU_0.75", rd_val, 32'h3F40_0000);
+
+        // 7. Phase 8 Test A: 32-Lane VTILE -> TE.QUANT.HAD.HS -> MMA.MXFP4
+        // Soft reset clears vtile_valid / qtile_valid first
+        axi_write(12'h000, 32'h0000_000A); // soft_rst | cg_en
+        // Load 32 distinct FP32 lanes into VTILE tile 0 (S0): lane 0 = 40.0, lanes 1..31 = 1.0
+        axi_write(12'h050, 32'd0); // VTILE_ADDR = {tile=0, lane=0}
+        axi_write(12'h054, 32'h4220_0000); // lane 0 = 40.0
+        for (vi = 1; vi < 32; vi = vi + 1) begin
+            axi_write(12'h054, 32'h3F80_0000); // lanes 1..31 = 1.0
+        end
+        // Program: TE.QUANT.HAD.HS Q0, S0 (flags=0x30) -> MMA.MXFP4 T0, Q0, Q0, ZERO_ACC -> HALT
+        axi_write(12'h010, 32'd0);
+        load_imem({8'h05, 8'h80, 8'h40, 8'h00, 8'h30, 24'd32}); // TE.QUANT.HAD.HS Q0, S0
+        load_imem({8'h03, 8'h60, 8'h80, 8'h80, 8'h02, 24'd0});  // MMA.MXFP4 T0, Q0, Q0, ZERO_ACC
+        load_imem({8'hFF, 8'h00, 8'h00, 8'h00, 8'h00, 24'd0});  // HALT
+        axi_write(12'h000, 32'h0000_0009); // start | cg_en
+        wait (soc_halted === 1'b1);
+        @(negedge clk);
+
+        // Read QTILE word 0 via 0x058/0x05C and T0 via DMEM[64]
+        axi_write(12'h058, 32'd0);
+        axi_read(12'h05C, qt_w0);
+        axi_write(12'h020, 32'd64);
+        axi_read(12'h024, rd_val);
+        if ((qt_w0 !== 32'd0) && (rd_val !== 32'd0) && (fp32_to_real(rd_val) > 1000.0)) begin
+            $display("[PASS] SOC_VTILE32_HAD_MMA_T0: qtile0=0x%08h T0=%.2f (0x%08h)", qt_w0, fp32_to_real(rd_val), rd_val);
+            pass_cnt = pass_cnt + 1;
+        end else begin
+            $display("[FAIL] SOC_VTILE32_HAD_MMA_T0: qtile0=0x%08h T0=0x%08h", qt_w0, rd_val);
+            fail_cnt = fail_cnt + 1;
+        end
+
+        // 8. Phase 8 Test B: Hardware SOFTMAX.ROW on 4 distinct logits [0, 1, 2, 3]
+        axi_write(12'h000, 32'h0000_000A); // soft_rst | cg_en
+        // Load logits into S0..S3 (DMEM 32..35)
+        axi_write(12'h020, 32'd32);
+        axi_write(12'h024, 32'h0000_0000); // 0.0
+        axi_write(12'h024, 32'h3F80_0000); // 1.0
+        axi_write(12'h024, 32'h4000_0000); // 2.0
+        axi_write(12'h024, 32'h4040_0000); // 3.0
+        // Program: SOFTMAX.ROW T0, S0, imm=0x40 (row_len=4, causal=0) -> HALT
+        axi_write(12'h010, 32'd0);
+        load_imem({8'h08, 8'h60, 8'h40, 8'h00, 8'h00, 24'h000040}); // SOFTMAX.ROW T0, S0, len=4
+        load_imem({8'hFF, 8'h00, 8'h00, 8'h00, 8'h00, 24'd0});      // HALT
+        axi_write(12'h000, 32'h0000_0009); // start | cg_en
+        wait (soc_halted === 1'b1);
+        @(negedge clk);
+
+        // Read back probabilities T0..T3 (DMEM 64..67)
+        axi_write(12'h020, 32'd64);
+        axi_read(12'h024, sm_p0);
+        axi_read(12'h024, sm_p1);
+        axi_read(12'h024, sm_p2);
+        axi_read(12'h024, sm_p3);
+        rp0 = fp32_to_real(sm_p0);
+        rp1 = fp32_to_real(sm_p1);
+        rp2 = fp32_to_real(sm_p2);
+        rp3 = fp32_to_real(sm_p3);
+        rsum = rp0 + rp1 + rp2 + rp3;
+        if ((rp0 > 0.0315 && rp0 < 0.0326) &&
+            (rp1 > 0.0866 && rp1 < 0.0877) &&
+            (rp2 > 0.2363 && rp2 < 0.2374) &&
+            (rp3 > 0.6434 && rp3 < 0.6445) &&
+            (rsum > 0.9999 && rsum < 1.0001)) begin
+            $display("[PASS] SOC_HW_SOFTMAX_ROW_4: [%.6f, %.6f, %.6f, %.6f] sum=%.6f", rp0, rp1, rp2, rp3, rsum);
+            pass_cnt = pass_cnt + 1;
+        end else begin
+            $display("[FAIL] SOC_HW_SOFTMAX_ROW_4: [%.6f, %.6f, %.6f, %.6f] sum=%.6f", rp0, rp1, rp2, rp3, rsum);
+            fail_cnt = fail_cnt + 1;
+        end
 
         $display("=============================================");
         $display("tb_enki1_soc SUMMARY: PASS=%0d FAIL=%0d", pass_cnt, fail_cnt);

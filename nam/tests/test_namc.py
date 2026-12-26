@@ -208,7 +208,7 @@ class TestVerilatorRTLBackend(unittest.TestCase):
             rtl_res = rt_rtl.run(matmul_fp4_had_kernel, {"a": a_val, "b": b_val}, vcd_path=vcd)
             self.assertEqual(rtl_res.idcode, "0xE4C10001")
             self.assertGreater(rtl_res.pmu.get("tc_active_cycles", 0), 0)
-            self.assertAlmostEqual(rtl_res.output / 1024.0, 32.0 * a_val * b_val, places=3)
+            self.assertAlmostEqual(rtl_res.output / 32.0, 32.0 * a_val * b_val, places=3)
             self.assertTrue(rtl_res.raw_rtl_json and rtl_res.raw_rtl_json.get("halted"))
             self.assertFalse(rtl_res.raw_rtl_json.get("illegal_instr"))
             self.assertTrue(vcd.exists() and vcd.stat().st_size > 0)

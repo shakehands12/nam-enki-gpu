@@ -1,0 +1,350 @@
+{
+  "benchmark": "ENKI-1 End-to-End Mini-Transformer Silicon Forward Pass (Verilator 5.032)",
+  "config": {
+    "seq_len": 4,
+    "d_model": 32,
+    "d_ff": 32,
+    "seed": 2026,
+    "outlier_channels": [
+      3,
+      19
+    ],
+    "outlier_magnitude": 10.0,
+    "simulator": "verilator/build/enki1_rtl_sim"
+  },
+  "elapsed_wall_seconds": 4.437,
+  "mode_a_mxfp4": {
+    "label": "Standard OCP MXFP4 (TE.QUANT)",
+    "pmu": {
+      "cycles": 72672,
+      "inst_retired": 3276,
+      "tc_active_cycles": 7056,
+      "hbm_ops": 0,
+      "rtl_dispatches": 156
+    },
+    "vs_true_fp32_golden": {
+      "Q": {
+        "mse": 0.30716,
+        "rmse": 0.55422,
+        "sqnr_db": 11.7978,
+        "cosine_sim": 0.966393,
+        "max_abs_err": 1.483335
+      },
+      "K": {
+        "mse": 0.362544,
+        "rmse": 0.602116,
+        "sqnr_db": 12.9517,
+        "cosine_sim": 0.975045,
+        "max_abs_err": 1.908582
+      },
+      "V": {
+        "mse": 0.402171,
+        "rmse": 0.634169,
+        "sqnr_db": 13.1965,
+        "cosine_sim": 0.976482,
+        "max_abs_err": 2.430327
+      },
+      "Attn": {
+        "mse": 0.076898,
+        "rmse": 0.277305,
+        "sqnr_db": 4.1266,
+        "cosine_sim": 0.78961,
+        "max_abs_err": 0.649355
+      },
+      "H": {
+        "mse": 0.489204,
+        "rmse": 0.699431,
+        "sqnr_db": 15.1344,
+        "cosine_sim": 0.98586,
+        "max_abs_err": 2.362418
+      },
+      "Gate": {
+        "mse": 0.252754,
+        "rmse": 0.502747,
+        "sqnr_db": 12.3248,
+        "cosine_sim": 0.973312,
+        "max_abs_err": 1.257292
+      },
+      "Up": {
+        "mse": 0.2377,
+        "rmse": 0.487545,
+        "sqnr_db": 11.7632,
+        "cosine_sim": 0.969244,
+        "max_abs_err": 1.109851
+      },
+      "M": {
+        "mse": 0.722972,
+        "rmse": 0.850278,
+        "sqnr_db": 8.5559,
+        "cosine_sim": 0.946173,
+        "max_abs_err": 3.497843
+      },
+      "Down": {
+        "mse": 0.223381,
+        "rmse": 0.472632,
+        "sqnr_db": 7.6185,
+        "cosine_sim": 0.926096,
+        "max_abs_err": 1.543313
+      },
+      "Y": {
+        "mse": 0.64833,
+        "rmse": 0.805189,
+        "sqnr_db": 13.7765,
+        "cosine_sim": 0.979773,
+        "max_abs_err": 2.432747
+      }
+    },
+    "vs_fp32_hw_silu_golden": {
+      "Q": {
+        "mse": 0.30716,
+        "rmse": 0.55422,
+        "sqnr_db": 11.7978,
+        "cosine_sim": 0.966393,
+        "max_abs_err": 1.483335
+      },
+      "K": {
+        "mse": 0.362544,
+        "rmse": 0.602116,
+        "sqnr_db": 12.9517,
+        "cosine_sim": 0.975045,
+        "max_abs_err": 1.908582
+      },
+      "V": {
+        "mse": 0.402171,
+        "rmse": 0.634169,
+        "sqnr_db": 13.1965,
+        "cosine_sim": 0.976482,
+        "max_abs_err": 2.430327
+      },
+      "Attn": {
+        "mse": 0.076898,
+        "rmse": 0.277305,
+        "sqnr_db": 4.1266,
+        "cosine_sim": 0.78961,
+        "max_abs_err": 0.649355
+      },
+      "H": {
+        "mse": 0.489204,
+        "rmse": 0.699431,
+        "sqnr_db": 15.1344,
+        "cosine_sim": 0.98586,
+        "max_abs_err": 2.362418
+      },
+      "Gate": {
+        "mse": 0.252754,
+        "rmse": 0.502747,
+        "sqnr_db": 12.3248,
+        "cosine_sim": 0.973312,
+        "max_abs_err": 1.257292
+      },
+      "Up": {
+        "mse": 0.2377,
+        "rmse": 0.487545,
+        "sqnr_db": 11.7632,
+        "cosine_sim": 0.969244,
+        "max_abs_err": 1.109851
+      },
+      "M": {
+        "mse": 0.83355,
+        "rmse": 0.91299,
+        "sqnr_db": 8.2437,
+        "cosine_sim": 0.946239,
+        "max_abs_err": 3.796656
+      },
+      "Down": {
+        "mse": 0.25543,
+        "rmse": 0.505401,
+        "sqnr_db": 7.3105,
+        "cosine_sim": 0.923348,
+        "max_abs_err": 1.65179
+      },
+      "Y": {
+        "mse": 0.667084,
+        "rmse": 0.816752,
+        "sqnr_db": 13.6419,
+        "cosine_sim": 0.979017,
+        "max_abs_err": 2.433478
+      }
+    }
+  },
+  "mode_b_had_hs": {
+    "label": "ENKI TE.QUANT.HAD.HS (H32 + E8M0 Half-Scale)",
+    "pmu": {
+      "cycles": 79776,
+      "inst_retired": 4060,
+      "tc_active_cycles": 7056,
+      "hbm_ops": 0,
+      "rtl_dispatches": 156
+    },
+    "vs_true_fp32_golden": {
+      "Q": {
+        "mse": 0.196806,
+        "rmse": 0.443629,
+        "sqnr_db": 13.7311,
+        "cosine_sim": 0.979052,
+        "max_abs_err": 1.102211
+      },
+      "K": {
+        "mse": 0.20087,
+        "rmse": 0.448185,
+        "sqnr_db": 15.5161,
+        "cosine_sim": 0.986481,
+        "max_abs_err": 1.44383
+      },
+      "V": {
+        "mse": 0.137393,
+        "rmse": 0.370665,
+        "sqnr_db": 17.861,
+        "cosine_sim": 0.991794,
+        "max_abs_err": 1.329985
+      },
+      "Attn": {
+        "mse": 0.002144,
+        "rmse": 0.046299,
+        "sqnr_db": 19.6743,
+        "cosine_sim": 0.994611,
+        "max_abs_err": 0.122875
+      },
+      "H": {
+        "mse": 0.113043,
+        "rmse": 0.336218,
+        "sqnr_db": 21.4969,
+        "cosine_sim": 0.996535,
+        "max_abs_err": 0.914629
+      },
+      "Gate": {
+        "mse": 0.214898,
+        "rmse": 0.46357,
+        "sqnr_db": 13.0295,
+        "cosine_sim": 0.976529,
+        "max_abs_err": 1.182374
+      },
+      "Up": {
+        "mse": 0.161216,
+        "rmse": 0.401517,
+        "sqnr_db": 13.4494,
+        "cosine_sim": 0.979985,
+        "max_abs_err": 1.306966
+      },
+      "M": {
+        "mse": 0.6953,
+        "rmse": 0.833846,
+        "sqnr_db": 8.7253,
+        "cosine_sim": 0.933237,
+        "max_abs_err": 2.899667
+      },
+      "Down": {
+        "mse": 0.188459,
+        "rmse": 0.434119,
+        "sqnr_db": 8.3568,
+        "cosine_sim": 0.925279,
+        "max_abs_err": 1.08409
+      },
+      "Y": {
+        "mse": 0.269777,
+        "rmse": 0.5194,
+        "sqnr_db": 17.5845,
+        "cosine_sim": 0.991248,
+        "max_abs_err": 1.318579
+      }
+    },
+    "vs_fp32_hw_silu_golden": {
+      "Q": {
+        "mse": 0.196806,
+        "rmse": 0.443629,
+        "sqnr_db": 13.7311,
+        "cosine_sim": 0.979052,
+        "max_abs_err": 1.102211
+      },
+      "K": {
+        "mse": 0.20087,
+        "rmse": 0.448185,
+        "sqnr_db": 15.5161,
+        "cosine_sim": 0.986481,
+        "max_abs_err": 1.44383
+      },
+      "V": {
+        "mse": 0.137393,
+        "rmse": 0.370665,
+        "sqnr_db": 17.861,
+        "cosine_sim": 0.991794,
+        "max_abs_err": 1.329985
+      },
+      "Attn": {
+        "mse": 0.002144,
+        "rmse": 0.046299,
+        "sqnr_db": 19.6743,
+        "cosine_sim": 0.994611,
+        "max_abs_err": 0.122875
+      },
+      "H": {
+        "mse": 0.113043,
+        "rmse": 0.336218,
+        "sqnr_db": 21.4969,
+        "cosine_sim": 0.996535,
+        "max_abs_err": 0.914629
+      },
+      "Gate": {
+        "mse": 0.214898,
+        "rmse": 0.46357,
+        "sqnr_db": 13.0295,
+        "cosine_sim": 0.976529,
+        "max_abs_err": 1.182374
+      },
+      "Up": {
+        "mse": 0.161216,
+        "rmse": 0.401517,
+        "sqnr_db": 13.4494,
+        "cosine_sim": 0.979985,
+        "max_abs_err": 1.306966
+      },
+      "M": {
+        "mse": 0.765719,
+        "rmse": 0.875054,
+        "sqnr_db": 8.6123,
+        "cosine_sim": 0.934194,
+        "max_abs_err": 2.899626
+      },
+      "Down": {
+        "mse": 0.197602,
+        "rmse": 0.444524,
+        "sqnr_db": 8.4253,
+        "cosine_sim": 0.928537,
+        "max_abs_err": 1.121908
+      },
+      "Y": {
+        "mse": 0.291534,
+        "rmse": 0.539939,
+        "sqnr_db": 17.2368,
+        "cosine_sim": 0.990509,
+        "max_abs_err": 1.38006
+      }
+    }
+  },
+  "ab_improvement": {
+    "vs_true_fp32_golden": {
+      "y_mse_reduction_x": 2.4,
+      "y_sqnr_gain_db": 3.81,
+      "q_mse_reduction_x": 1.56,
+      "attn_mse_reduction_x": 35.87
+    },
+    "vs_fp32_hw_silu_golden": {
+      "y_mse_reduction_x": 2.29,
+      "y_sqnr_gain_db": 3.59
+    }
+  },
+  "vcd_waveforms": {
+    "transformer_qproj_had_hs": {
+      "path": "nam/out/transformer_qproj_had_hs.vcd",
+      "bytes": 6387468
+    },
+    "transformer_attn_had_hs": {
+      "path": "nam/out/transformer_attn_had_hs.vcd",
+      "bytes": 4101128
+    },
+    "transformer_swiglu": {
+      "path": "nam/out/transformer_swiglu.vcd",
+      "bytes": 344083
+    }
+  }
+}

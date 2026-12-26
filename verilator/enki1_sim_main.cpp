@@ -43,6 +43,10 @@ static constexpr uint16_t CSR_PMU_INST_RETIRED = 0x034;
 static constexpr uint16_t CSR_PMU_TC_ACTIVE    = 0x038;
 static constexpr uint16_t CSR_PMU_HBM_OPS      = 0x03C;
 static constexpr uint16_t CSR_LAST_RESULT      = 0x040;
+static constexpr uint16_t CSR_VTILE_ADDR       = 0x050;
+static constexpr uint16_t CSR_VTILE_DATA       = 0x054;
+static constexpr uint16_t CSR_QTILE_ADDR       = 0x058;
+static constexpr uint16_t CSR_QTILE_DATA       = 0x05C;
 
 static uint32_t f32_to_u32(float f) {
     uint32_t u = 0;
@@ -102,10 +106,31 @@ static int parse_reg_or_index(const std::string& key) {
     return -1;
 }
 
+static int parse_tile_slot(const std::string& key) {
+    if (key.empty()) return -1;
+    char c = key[0];
+    if (c == 'S' || c == 's' || c == 'G' || c == 'g' || c == 'Q' || c == 'q' || c == 'V' || c == 'v') {
+        char* endp = nullptr;
+        long idx = std::strtol(key.c_str() + 1, &endp, 10);
+        if (endp && *endp == '\0' && idx >= 0 && idx < 8) return static_cast<int>(idx);
+        return -1;
+    }
+    char* endp = nullptr;
+    long idx = std::strtol(key.c_str(), &endp, 0);
+    if (endp && *endp == '\0' && idx >= 0 && idx < 8) return static_cast<int>(idx);
+    return -1;
+}
+
 // Lightweight JSON loader for --data-in supporting:
 //   {"dmem_f32": {"0": 1.5, "160": 2.0}, "dmem_u32": {"96": "0x12345678"}}
+//   {"vtile_f32": {"0": [f0, ..., f31]}, "qtile_u32": {"0": ["0x...", ...]}}
 //   or flat {"R0": 1.5, "S0": 2.0, "G0": 3.0}
-static bool load_data_in_json(const std::string& path, std::map<int, uint32_t>& dmem_init) {
+static bool load_data_in_json(
+    const std::string& path,
+    std::map<int, uint32_t>& dmem_init,
+    std::map<int, std::vector<uint32_t>>& vtile_init,
+    std::map<int, std::vector<uint32_t>>& qtile_init
+) {
     std::ifstream ifs(path);
     if (!ifs.is_open()) {
         std::cerr << "[ERROR] Cannot open --data-in file: " << path << "\n";
@@ -141,6 +166,47 @@ static bool load_data_in_json(const std::string& path, std::map<int, uint32_t>& 
         }
         return s.substr(start, pos - start);
     };
+    auto parse_num_word = [&](const std::string& v, bool as_u32) -> uint32_t {
+        if (as_u32 || (v.size() > 2 && v[0] == '0' && (v[1] == 'x' || v[1] == 'X'))) {
+            return static_cast<uint32_t>(std::strtoul(v.c_str(), nullptr, 0));
+        }
+        return f32_to_u32(std::strtof(v.c_str(), nullptr));
+    };
+    auto parse_array = [&](bool as_u32) -> std::vector<uint32_t> {
+        std::vector<uint32_t> vals;
+        skip_ws();
+        if (pos >= s.size() || s[pos] != '[') return vals;
+        pos++;
+        while (pos < s.size()) {
+            skip_ws();
+            if (pos < s.size() && s[pos] == ']') { pos++; break; }
+            std::string tok = parse_token();
+            if (!tok.empty()) vals.push_back(parse_num_word(tok, as_u32));
+            skip_ws();
+            if (pos < s.size() && s[pos] == ',') pos++;
+        }
+        return vals;
+    };
+    auto parse_tile_map = [&](std::map<int, std::vector<uint32_t>>& dest, bool as_u32, size_t max_len) {
+        skip_ws();
+        if (pos >= s.size() || s[pos] != '{') return;
+        pos++;
+        while (pos < s.size()) {
+            skip_ws();
+            if (pos < s.size() && s[pos] == '}') { pos++; break; }
+            std::string k = parse_str();
+            skip_ws();
+            if (pos < s.size() && s[pos] == ':') pos++;
+            std::vector<uint32_t> arr = parse_array(as_u32);
+            int slot = parse_tile_slot(k);
+            if (slot >= 0 && !arr.empty()) {
+                if (arr.size() > max_len) arr.resize(max_len);
+                dest[slot] = arr;
+            }
+            skip_ws();
+            if (pos < s.size() && s[pos] == ',') pos++;
+        }
+    };
     auto parse_obj = [&](bool as_u32) {
         skip_ws();
         if (pos >= s.size() || s[pos] != '{') return;
@@ -154,13 +220,7 @@ static bool load_data_in_json(const std::string& path, std::map<int, uint32_t>& 
             std::string v = parse_token();
             int idx = parse_reg_or_index(k);
             if (idx >= 0 && !v.empty()) {
-                if (as_u32 || (v.size() > 2 && v[0] == '0' && (v[1] == 'x' || v[1] == 'X'))) {
-                    uint32_t uval = static_cast<uint32_t>(std::strtoul(v.c_str(), nullptr, 0));
-                    dmem_init[idx] = uval;
-                } else {
-                    float fval = std::strtof(v.c_str(), nullptr);
-                    dmem_init[idx] = f32_to_u32(fval);
-                }
+                dmem_init[idx] = parse_num_word(v, as_u32);
             }
             skip_ws();
             if (pos < s.size() && s[pos] == ',') pos++;
@@ -181,17 +241,17 @@ static bool load_data_in_json(const std::string& path, std::map<int, uint32_t>& 
             parse_obj(false);
         } else if (key == "dmem_u32") {
             parse_obj(true);
+        } else if (key == "vtile_f32") {
+            parse_tile_map(vtile_init, false, 32);
+        } else if (key == "qtile_u32") {
+            parse_tile_map(qtile_init, true, 4);
         } else if (pos < s.size() && s[pos] == '{') {
             parse_obj(false);
         } else {
             std::string val = parse_token();
             int idx = parse_reg_or_index(key);
             if (idx >= 0 && !val.empty()) {
-                if (val.size() > 2 && val[0] == '0' && (val[1] == 'x' || val[1] == 'X')) {
-                    dmem_init[idx] = static_cast<uint32_t>(std::strtoul(val.c_str(), nullptr, 0));
-                } else {
-                    dmem_init[idx] = f32_to_u32(std::strtof(val.c_str(), nullptr));
-                }
+                dmem_init[idx] = parse_num_word(val, false);
             }
         }
         skip_ws();
@@ -382,8 +442,10 @@ int main(int argc, char** argv) {
     }
 
     std::map<int, uint32_t> dmem_init;
+    std::map<int, std::vector<uint32_t>> vtile_init;
+    std::map<int, std::vector<uint32_t>> qtile_init;
     if (!data_in_path.empty()) {
-        if (!load_data_in_json(data_in_path, dmem_init)) {
+        if (!load_data_in_json(data_in_path, dmem_init, vtile_init, qtile_init)) {
             return 1;
         }
     }
@@ -402,10 +464,22 @@ int main(int argc, char** argv) {
     dut.reset(5);
     uint32_t idcode = dut.axi_read(CSR_IDCODE);
 
-    // 2. Load initial DMEM data (if provided) via AXI4-Lite
+    // 2. Load initial DMEM, VTILE, and QTILE data (if provided) via AXI4-Lite
     for (const auto& kv : dmem_init) {
         dut.axi_write(CSR_DMEM_ADDR, static_cast<uint32_t>(kv.first));
         dut.axi_write(CSR_DMEM_DATA, kv.second);
+    }
+    for (const auto& kv : vtile_init) {
+        dut.axi_write(CSR_VTILE_ADDR, static_cast<uint32_t>(kv.first * 32));
+        for (uint32_t w : kv.second) {
+            dut.axi_write(CSR_VTILE_DATA, w);
+        }
+    }
+    for (const auto& kv : qtile_init) {
+        dut.axi_write(CSR_QTILE_ADDR, static_cast<uint32_t>(kv.first * 4));
+        for (uint32_t w : kv.second) {
+            dut.axi_write(CSR_QTILE_DATA, w);
+        }
     }
 
     // 3. Load 64-bit CUNEI program into IMEM via AXI4-Lite
@@ -452,6 +526,12 @@ int main(int argc, char** argv) {
         dmem_words[i] = dut.axi_read(CSR_DMEM_DATA);
     }
 
+    std::vector<uint32_t> qtile_words(32, 0);
+    dut.axi_write(CSR_QTILE_ADDR, 0);
+    for (int i = 0; i < 32; ++i) {
+        qtile_words[i] = dut.axi_read(CSR_QTILE_DATA);
+    }
+
     // Close VCD & cleanup
     if (dut.tfp) {
         dut.tfp->close();
@@ -493,6 +573,18 @@ int main(int argc, char** argv) {
     for (int i = 0; i < 256; ++i) {
         if (i > 0) json << ", ";
         json << json_float(u32_to_f32(dmem_words[i]));
+    }
+    json << "],\n";
+
+    json << "  \"qtile_hex\": [";
+    for (int t = 0; t < 8; ++t) {
+        if (t > 0) json << ", ";
+        json << "[";
+        for (int w = 0; w < 4; ++w) {
+            if (w > 0) json << ", ";
+            json << "\"" << to_hex32(qtile_words[t * 4 + w]) << "\"";
+        }
+        json << "]";
     }
     json << "]\n";
     json << "}\n";

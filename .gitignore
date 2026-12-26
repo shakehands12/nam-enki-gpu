@@ -31,3 +31,6 @@ Thumbs.db
 *~
 .vscode/
 .idea/
+
+# Local agent guide (keep local, never push to GitHub)
+AGENTS.md

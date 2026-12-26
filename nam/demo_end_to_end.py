@@ -174,11 +174,11 @@ def main() -> int:
     tc_active = int(rtl_mm.pmu.get("tc_active_cycles", 0))
     print(f"  Exact FP32 Ref (32-lane): {ref_dot32:.4f}  (32 * {a_mm} * {b_mm})")
     print(f"  EnkiVM Output           : {vm_mm_val:.4f}  (cycles={vm_mm.cycles}, inst={vm_mm.instructions_retired})")
-    print(f"  ENKI-1 Verilator RTL    : {rtl_mm.output:.4f}  (normalized /1024 SoC lane-0 broadcast = {rtl_mm.output / 1024.0:.4f}, IDCODE={rtl_mm.idcode}, tc_active_cycles={tc_active})")
+    print(f"  ENKI-1 Verilator RTL    : {rtl_mm.output:.4f}  (normalized /32 H32 unnorm dot = {rtl_mm.output / 32.0:.4f}, IDCODE={rtl_mm.idcode}, tc_active_cycles={tc_active})")
     print(f"  RTL Hardware PMU        : {rtl_mm.pmu}")
     print(f"  VCD Waveform Trace      : {rtl_mm.vcd_path} ({vcd_mm.stat().st_size:,} bytes)")
     assert tc_active > 0, f"Expected tc_active_cycles > 0, got {tc_active}"
-    assert math.isclose(rtl_mm.output / 1024.0, ref_dot32, rel_tol=1e-4), f"RTL mismatch: {rtl_mm.output / 1024.0} != {ref_dot32}"
+    assert math.isclose(rtl_mm.output / 32.0, ref_dot32, rel_tol=1e-4), f"RTL mismatch: {rtl_mm.output / 32.0} != {ref_dot32}"
     assert math.isclose(vm_mm_val, ref_dot32, rel_tol=1e-4), f"EnkiVM mismatch: {vm_mm_val} != {ref_dot32}"
 
     # 6. CUNEI v2.0 Hardware Loop (loop_accum_silicon): Python `for` -> LOOP.DEC -> Verilator RTL

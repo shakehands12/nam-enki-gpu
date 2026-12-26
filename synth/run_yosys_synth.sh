@@ -64,12 +64,13 @@ EOF
     echo "  [PASS] ${mod}: cells=${cells:-0}, ltp=${ltp_val:-0}, netlist=$(basename "$net_file")"
 }
 
-# Run all 11 ENKI-1 modules in parallel across available CPU cores
-echo "[YOSYS] Launching ASIC gate-level synthesis for 11 ENKI-1 modules ..."
+# Run all 12 ENKI-1 modules in parallel across available CPU cores
+echo "[YOSYS] Launching ASIC gate-level synthesis for 12 ENKI-1 modules ..."
 pids=()
 
 synth_module cunei_decoder    ""      no  rtl/sm/cunei_decoder.sv & pids+=($!)
 synth_module fp32_fma_pipe    "-fast" no  rtl/arith/fp32_fma_pipe.sv & pids+=($!)
+synth_module softmax_row_unit "-fast" no  rtl/arith/softmax_row_unit.sv & pids+=($!)
 synth_module fwht_h32_unit    ""      no  rtl/tensor_core/fwht_h32_unit.sv & pids+=($!)
 synth_module ocp_mx_quantizer "-fast" yes rtl/tensor_core/fwht_h32_unit.sv rtl/tensor_core/ocp_mx_quantizer.sv & pids+=($!)
 synth_module mx_tensor_core   "-fast" no  rtl/tensor_core/mx_tensor_core.sv & pids+=($!)
@@ -81,6 +82,7 @@ synth_module axi4_lite_ctrl   ""      no  rtl/infra/axi4_lite_ctrl.sv & pids+=($
 synth_module enki1_soc_top    "-fast" yes \
     rtl/sm/cunei_decoder.sv \
     rtl/arith/fp32_fma_pipe.sv \
+    rtl/arith/softmax_row_unit.sv \
     rtl/tensor_core/fwht_h32_unit.sv \
     rtl/tensor_core/ocp_mx_quantizer.sv \
     rtl/tensor_core/mx_tensor_core.sv \
@@ -124,6 +126,6 @@ python3 synth/parse_yosys_stats.py \
     --gl-sim-passed \
     --fwht-gl-sim-passed \
     --formal-equiv-passed \
-    --modules cunei_decoder fp32_fma_pipe fwht_h32_unit ocp_mx_quantizer mx_tensor_core warp_scheduler hbm_controller d2d_bridge jtag_dft_pmu axi4_lite_ctrl enki1_soc_top
+    --modules cunei_decoder fp32_fma_pipe softmax_row_unit fwht_h32_unit ocp_mx_quantizer mx_tensor_core warp_scheduler hbm_controller d2d_bridge jtag_dft_pmu axi4_lite_ctrl enki1_soc_top
 
 echo "[OK] Yosys ASIC synthesis, GL-sim (cunei_decoder + fwht_h32_unit) & SAT formal equivalence completed 100% PASS!"

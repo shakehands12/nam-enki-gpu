@@ -55,6 +55,8 @@ class ExecutionResult:
     idcode: Optional[str] = None
     trace_text: str = ""
     raw_rtl_json: Optional[Dict[str, Any]] = None
+    dmem_f32: List[float] = field(default_factory=list)
+    qtile_hex: List[List[str]] = field(default_factory=list)
 
 
 class Runtime:
@@ -77,10 +79,77 @@ class Runtime:
         *,
         vcd_path: Optional[str | Path] = None,
         max_cycles: int = 10000,
+        vtile_f32: Optional[Dict[str, List[float]]] = None,
+        qtile_u32: Optional[Dict[str, List[Any]]] = None,
     ) -> ExecutionResult:
         if self.backend == "vm":
             return self._run_vm(kernel, inputs)
-        return self._run_rtl(kernel, inputs, vcd_path=vcd_path, max_cycles=max_cycles)
+        return self._run_rtl(
+            kernel,
+            inputs,
+            vcd_path=vcd_path,
+            max_cycles=max_cycles,
+            vtile_f32=vtile_f32,
+            qtile_u32=qtile_u32,
+        )
+
+    def run_cunei_rtl(
+        self,
+        words: List[int],
+        *,
+        dmem_f32: Optional[Dict[str, float]] = None,
+        vtile_f32: Optional[Dict[str, List[float]]] = None,
+        qtile_u32: Optional[Dict[str, List[Any]]] = None,
+        vcd_path: Optional[str | Path] = None,
+        max_cycles: int = 20000,
+    ) -> Dict[str, Any]:
+        """Execute an assembled 64-bit CUNEI v2.0 program directly on Verilator ENKI-1 RTL."""
+        if not self.rtl_sim_bin.exists():
+            raise FileNotFoundError(
+                f"Verilator RTL binary not found at {self.rtl_sim_bin}. "
+                "Build it with `bash verilator/build_verilator.sh`."
+            )
+
+        with tempfile.TemporaryDirectory(prefix="nam_cunei_rtl_") as tmpdir:
+            tmp = Path(tmpdir)
+            hex_path = tmp / "prog.cunei.hex"
+            hex_path.write_text("\n".join(f"{w:016x}" for w in words) + "\n", encoding="utf-8")
+
+            out_json_path = tmp / "rtl_result.json"
+            payload: Dict[str, Any] = {}
+            if dmem_f32:
+                payload["dmem_f32"] = dmem_f32
+            if vtile_f32:
+                payload["vtile_f32"] = vtile_f32
+            if qtile_u32:
+                payload["qtile_u32"] = qtile_u32
+
+            cmd = [
+                str(self.rtl_sim_bin),
+                "--hex", str(hex_path),
+                "--out-json", str(out_json_path),
+                "--max-cycles", str(max_cycles),
+            ]
+            if payload:
+                data_in_path = tmp / "data_in.json"
+                data_in_path.write_text(json.dumps(payload), encoding="utf-8")
+                cmd.extend(["--data-in", str(data_in_path)])
+            if vcd_path is not None:
+                vcd_out = Path(vcd_path)
+                vcd_out.parent.mkdir(parents=True, exist_ok=True)
+                cmd.extend(["--vcd", str(vcd_out)])
+
+            proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+            if proc.returncode != 0:
+                raise RuntimeError(
+                    f"Verilator RTL sim failed (rc={proc.returncode}):\n"
+                    f"STDOUT:\n{proc.stdout}\nSTDERR:\n{proc.stderr}"
+                )
+
+            res = json.loads(out_json_path.read_text(encoding="utf-8"))
+            if not res.get("halted", False) or res.get("illegal_instr", False):
+                raise RuntimeError(f"ENKI-1 RTL did not halt cleanly: {res}")
+            return res
 
     def _normalize_2d(self, data: Any) -> Matrix:
         if isinstance(data, (int, float)):
@@ -158,6 +227,8 @@ class Runtime:
         *,
         vcd_path: Optional[str | Path] = None,
         max_cycles: int = 10000,
+        vtile_f32: Optional[Dict[str, List[float]]] = None,
+        qtile_u32: Optional[Dict[str, List[Any]]] = None,
     ) -> ExecutionResult:
         if not self.rtl_sim_bin.exists():
             raise FileNotFoundError(
@@ -175,7 +246,7 @@ class Runtime:
             vcd_out.parent.mkdir(parents=True, exist_ok=True)
 
             # Map each input parameter to its ENKI-1 SoC DMEM G-slot (scalar FP32)
-            data_in: Dict[str, float] = {}
+            data_in: Dict[str, Any] = {}
             is_scalar_input = False
             for param in kernel.params:
                 if param not in inputs:
@@ -188,6 +259,11 @@ class Runtime:
                     mat = self._normalize_2d(raw)
                     val = float(mat[0][0])
                 data_in[kernel.bindings[param]] = val
+
+            if vtile_f32:
+                data_in["vtile_f32"] = vtile_f32
+            if qtile_u32:
+                data_in["qtile_u32"] = qtile_u32
 
             data_in_path = tmp / "data_in.json"
             data_in_path.write_text(json.dumps(data_in, indent=2), encoding="utf-8")
@@ -215,6 +291,7 @@ class Runtime:
             cycles = int(pmu.get("cycles", res.get("sim_cycles", 0)))
             inst_retired = int(pmu.get("inst_retired", 0))
             dmem_f32: List[float] = res.get("dmem_f32", [])
+            qtile_hex: List[List[str]] = res.get("qtile_hex", [])
             out_reg = kernel.bindings[kernel.output_param]
             out_idx = _reg_to_dmem_index(out_reg)
             out_scalar = float(dmem_f32[out_idx]) if out_idx < len(dmem_f32) else float(res.get("last_result_f32", 0.0))
@@ -230,4 +307,6 @@ class Runtime:
                 vcd_path=str(vcd_out),
                 idcode=res.get("idcode"),
                 raw_rtl_json=res,
+                dmem_f32=dmem_f32,
+                qtile_hex=qtile_hex,
             )

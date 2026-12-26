@@ -71,6 +71,17 @@ jobs:
           EOF
           yosys -s synth/out/ci_mx_tensor_core.ys
 
+          cat <<'EOF' > synth/out/ci_softmax_row.ys
+          read_verilog -sv rtl/pkg/enki_pkg.sv rtl/arith/softmax_row_unit.sv
+          hierarchy -check -top softmax_row_unit
+          proc; opt; fsm; memory; techmap
+          abc -fast -g NAND,NOR,XOR,MUX
+          opt_clean
+          stat
+          ltp -noff
+          EOF
+          yosys -s synth/out/ci_softmax_row.ys
+
           iverilog -g2012 -o synth/out/tb_cunei_decoder_gl.vvp /usr/share/yosys/simcells.v synth/out/netlists/cunei_decoder_gates.v synth/tb_cunei_decoder_gl.sv
           vvp synth/out/tb_cunei_decoder_gl.vvp
           iverilog -g2012 -o synth/out/tb_fwht_h32_gl.vvp /usr/share/yosys/simcells.v synth/out/netlists/fwht_h32_unit_gates.v synth/tb_fwht_h32_gl.sv

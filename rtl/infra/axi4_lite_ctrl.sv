@@ -16,7 +16,11 @@
 //   0x034 PMU_INST_RETIRED (RO): instructions retired counter
 //   0x038 PMU_TC_ACTIVE    (RO): Tensor Core active cycles counter
 //   0x03C PMU_HBM_OPS      (RO): HBM controller operations counter
-//   0x040 LAST_RESULT      (RO): last FP32/TC/FMA result word
+//   0x040 LAST_RESULT      (RO): last FP32/TC/FMA/SOFTMAX result word
+//   0x050 VTILE_ADDR       (RW): [7:0] = {tile[2:0], lane[4:0]} (8x32 FP32 tiles)
+//   0x054 VTILE_DATA       (RW): R/W vtile_ram[VTILE_ADDR] & auto-inc VTILE_ADDR
+//   0x058 QTILE_ADDR       (RW): [4:0] = {tile[2:0], word[1:0]} (8x4 MXFP4 tiles)
+//   0x05C QTILE_DATA       (RW): R/W qtile_ram[QTILE_ADDR] & auto-inc QTILE_ADDR
 // =============================================================================
 `timescale 1ns/1ps
 
@@ -71,6 +75,20 @@ module axi4_lite_ctrl #(
     output logic [7:0]  dmem_raddr,
     input  logic [31:0] dmem_rdata,
 
+    // VTILE (8x32 FP32) Host Access Port
+    output logic        vtile_we,
+    output logic [7:0]  vtile_waddr,
+    output logic [31:0] vtile_wdata,
+    output logic [7:0]  vtile_raddr,
+    input  logic [31:0] vtile_rdata,
+
+    // QTILE (8x4 MXFP4) Host Access Port
+    output logic        qtile_we,
+    output logic [4:0]  qtile_waddr,
+    output logic [31:0] qtile_wdata,
+    output logic [4:0]  qtile_raddr,
+    input  logic [31:0] qtile_rdata,
+
     // SoC Status & PMU Inputs
     input  logic        stat_running,
     input  logic        stat_halted,
@@ -87,6 +105,8 @@ module axi4_lite_ctrl #(
     logic [7:0]  imem_addr_reg;
     logic [31:0] imem_lo_reg;
     logic [7:0]  dmem_addr_reg;
+    logic [7:0]  vtile_addr_reg;
+    logic [4:0]  qtile_addr_reg;
 
     // AXI4-Lite Write Handshake Latches
     logic        aw_seen, w_seen;
@@ -101,6 +121,8 @@ module axi4_lite_ctrl #(
     assign s_axi_rresp   = 2'b00; // OKAY
 
     assign dmem_raddr    = dmem_addr_reg;
+    assign vtile_raddr   = vtile_addr_reg;
+    assign qtile_raddr   = qtile_addr_reg;
 
     // Combine immediate or latched write transaction
     wire wr_fire = (aw_seen || (s_axi_awvalid && s_axi_awready)) &&
@@ -124,12 +146,20 @@ module axi4_lite_ctrl #(
             imem_addr_reg        <= 8'd0;
             imem_lo_reg          <= 32'd0;
             dmem_addr_reg        <= 8'd0;
+            vtile_addr_reg       <= 8'd0;
+            qtile_addr_reg       <= 5'd0;
             imem_we              <= 1'b0;
             imem_waddr           <= 8'd0;
             imem_wdata           <= 64'd0;
             dmem_we              <= 1'b0;
             dmem_waddr           <= 8'd0;
             dmem_wdata           <= 32'd0;
+            vtile_we             <= 1'b0;
+            vtile_waddr          <= 8'd0;
+            vtile_wdata          <= 32'd0;
+            qtile_we             <= 1'b0;
+            qtile_waddr          <= 5'd0;
+            qtile_wdata          <= 32'd0;
         end else begin
             // Clear 1-cycle pulses
             ctrl_start_pulse     <= 1'b0;
@@ -137,6 +167,8 @@ module axi4_lite_ctrl #(
             ctrl_pmu_clear_pulse <= 1'b0;
             imem_we              <= 1'b0;
             dmem_we              <= 1'b0;
+            vtile_we             <= 1'b0;
+            qtile_we             <= 1'b0;
 
             // --- Write Channel ---
             if (s_axi_bvalid && s_axi_bready) begin
@@ -176,6 +208,24 @@ module axi4_lite_ctrl #(
                         dmem_wdata    <= wr_data;
                         dmem_addr_reg <= dmem_addr_reg + 8'd1;
                     end
+                    8'h50: begin // VTILE_ADDR
+                        vtile_addr_reg <= wr_data[7:0];
+                    end
+                    8'h54: begin // VTILE_DATA -> write & auto-inc
+                        vtile_we       <= 1'b1;
+                        vtile_waddr    <= vtile_addr_reg;
+                        vtile_wdata    <= wr_data;
+                        vtile_addr_reg <= vtile_addr_reg + 8'd1;
+                    end
+                    8'h58: begin // QTILE_ADDR
+                        qtile_addr_reg <= wr_data[4:0];
+                    end
+                    8'h5C: begin // QTILE_DATA -> write & auto-inc
+                        qtile_we       <= 1'b1;
+                        qtile_waddr    <= qtile_addr_reg;
+                        qtile_wdata    <= wr_data;
+                        qtile_addr_reg <= qtile_addr_reg + 5'd1;
+                    end
                     default: ;
                 endcase
             end else begin
@@ -210,6 +260,16 @@ module axi4_lite_ctrl #(
                     8'h38: s_axi_rdata <= pmu_tc_active;
                     8'h3C: s_axi_rdata <= pmu_hbm_ops;
                     8'h40: s_axi_rdata <= last_result;
+                    8'h50: s_axi_rdata <= {24'd0, vtile_addr_reg};
+                    8'h54: begin
+                        s_axi_rdata    <= vtile_rdata;
+                        vtile_addr_reg <= vtile_addr_reg + 8'd1;
+                    end
+                    8'h58: s_axi_rdata <= {27'd0, qtile_addr_reg};
+                    8'h5C: begin
+                        s_axi_rdata    <= qtile_rdata;
+                        qtile_addr_reg <= qtile_addr_reg + 5'd1;
+                    end
                     default: s_axi_rdata <= 32'd0;
                 endcase
             end

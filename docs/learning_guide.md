@@ -2,7 +2,7 @@
 
 > **Language / Dil / 语言:** **English** | [Türkçe](learning_guide_tr.md) | [简体中文](learning_guide_zh.md)
 
-Welcome! This repository is not just a collection of architecture slides—it is a **live, runnable GPU engineering laboratory** covering the **NAM** compute platform and its **ENKI-1** (Blackwell B200-class) and **ENKI-2** (Rubin-class) datacenter GPUs. You can inspect, modify, synthesize, formally prove, and execute every layer from YAML specs and **synthesizable SystemVerilog RTL**, through **real Yosys 0.52 Full-SoC ASIC synthesis (`LTP = 86`, all 11 modules `< 100`) + SAT Formal Equivalence** and **Verilator 5.032 C++ RTL simulation**, up to our 16-opcode 64-bit **`CUNEI v2.0`** GPU ISA, **`namc v2.0`** Python compiler, and interactive Roofline / 72-GPU cluster dashboard (**133/133** automated checks + **81/81 `$equiv`** SAT-proven).
+Welcome! This repository is not just a collection of architecture slides—it is a **live, runnable GPU engineering laboratory** covering the **NAM** compute platform and its **ENKI-1** (Blackwell B200-class) and **ENKI-2** (Rubin-class) datacenter GPUs. You can inspect, modify, synthesize, formally prove, and execute every layer from YAML specs and **synthesizable SystemVerilog RTL**, through **real Yosys 0.52 Full-SoC ASIC synthesis (`LTP = 87`, all 12 modules `< 100`) + SAT Formal Equivalence** and **Verilator 5.032 C++ RTL simulation** (including a full **1-layer Mini-Transformer**), up to our 16-opcode 64-bit **`CUNEI v2.0`** GPU ISA, **`namc v2.0`** Python compiler, and interactive Roofline / 72-GPU cluster dashboard (**146/146** automated checks + **81/81 `$equiv`** SAT-proven).
 
 Follow these 7 hands-on steps to learn how a modern AI datacenter GPU works from the inside out.
 
@@ -49,9 +49,9 @@ Hardware architecture becomes silicon through **SystemVerilog RTL**. Under `rtl/
 - `rtl/tensor_core/fwht_h32_unit.sv` & `ocp_mx_quantizer.sv`: Multiplier-free 32-point Walsh-Hadamard butterfly unit fused into the hardware Transformer Engine v2 MXFP4 quantizer.
 - `rtl/sm/cunei_decoder.sv`, `warp_scheduler.sv`, `streaming_multiprocessor.sv`: 64-bit `CUNEI` decoder, dual-issue GTO warp scheduler with RAW/WAW scoreboard, and SM datapath.
 - `rtl/memory/hbm_controller.sv`, `l2_cache_slice.sv` & `rtl/interconnect/d2d_bridge.sv`: 16-bank open-page HBM controller with Hamming(39,32) SECDED ECC, MESI directory L2 slice, and 512-bit credit + CRC-16 replay `EnkiBridge-10T` D2D bridge.
-- `rtl/top/enki1_soc_top.sv`: Integrated mini-SoC tying together SM execution, Tensor Core, Hadamard quantizer, HBM controller, AXI4-Lite, and JTAG/PMU (`IDCODE=0xE4C10001`).
+- `rtl/top/enki1_soc_top.sv`: Integrated mini-SoC tying together SM execution, 32-lane synchronous `VTILE`/`QTILE` tile banks (`0x050..0x05C`), Tensor Core, Hadamard quantizer, IEEE-754 hardware `softmax_row_unit.sv`, HBM controller, AXI4-Lite, and JTAG/PMU (`IDCODE=0xE4C10001`).
 
-**Run all 11 native Icarus Verilog suites (63/63 checks PASS):**
+**Run all 12 native Icarus Verilog suites (71/71 checks PASS):**
 ```bash
 cd <repo-root>  # navigate to your cloned NAM / ENKI repository
 bash tb/run_rtl_tests.sh
@@ -64,10 +64,10 @@ bash tb/run_rtl_tests.sh
 Passing RTL simulation is only half the battle—real hardware must synthesize cleanly to standard logic gates (`NAND`, `NOR`, `XOR`, `MUX`, `DFF`) with a short critical path (**Longest Topological Path — LTP**):
 
 - **Phase 5 (Before):** `mx_tensor_core.sv` chained combinational FP32 adders → **`LTP = 784`**, **`332,227` cells**.
-- **Phase 6 → Phase 7 (Full-SoC Timing Closure — All 11 Modules `< 100` LTP!):** Re-architected `mx_tensor_core` (8-stage Block-FP), `ocp_mx_quantizer`, `hbm_controller`, and `fp32_fma_pipe`:
-  - **`enki1_soc_top` (Full SoC)**: **`LTP: 784 → 308 → 86`** (**9.12× faster**, strictly `< 100`!), `691,845` cells, `50,057` DFFs.
+- **Phase 6 → Phase 8 (Full-SoC Timing Closure — All 12 Modules `< 100` LTP!):** Re-architected `mx_tensor_core` (8-stage Block-FP), `ocp_mx_quantizer`, `hbm_controller`, `fp32_fma_pipe`, and added hardware `softmax_row_unit` (`LTP = 39`, `12,137` cells, `1,115` DFFs):
+  - **`enki1_soc_top` (Full SoC)**: **`LTP: 784 → 308 → 87`** (**9.01× faster**, strictly `< 100`!), `831,504` cells, `63,296` DFFs.
   - **`mx_tensor_core`**: **`LTP: 784 → 69`** (**11.36×**), `56,326` cells (`5.90×` smaller), `3,167` DFFs.
-  - **`ocp_mx_quantizer`**: **`LTP: 308 → 81`** (`3.80×`), **`hbm_controller`**: **`275 → 45`** (`6.11×`), **`fp32_fma_pipe`**: **`139 → 63`** (`2.21×`).
+  - **`ocp_mx_quantizer`**: **`LTP: 308 → 81`** (`3.80×`), **`hbm_controller`**: **`275 → 45`** (`6.11×`), **`fp32_fma_pipe`**: **`139 → 63`** (`2.21×`), **`softmax_row_unit`**: **`LTP = 39`**.
   - **Post-Synthesis Gate-Level Simulation (24/24 PASS):** `cunei_decoder_gates.v` (**18/18 PASS**, all 16 CUNEI v2.0 opcodes) + `fwht_h32_unit_gates.v` (**6/6 PASS**, 32/32 lanes bit-exact).
   - **Yosys SAT Formal Equivalence (`synth/run_formal_equiv.sh`):** **81/81 `$equiv` cells SAT-PROVEN** (`cunei_decoder` RTL === synthesized gates across all $2^{65}$ inputs).
 
@@ -104,12 +104,13 @@ Analogous to NVIDIA's **PTX + CUDA**, the **NAM** stack provides the fixed 64-bi
 python3 isa/run_kernels.py
 python3 -m unittest discover -s isa/tests -v        # 17/17 PASS
 
-# 2. Build Verilator 5.032 C++ RTL binary and run all 6 end-to-end silicon kernels
+# 2. Build Verilator 5.032 C++ RTL binary and run all 6 silicon kernels + Phase 8 Mini-Transformer A/B
 bash verilator/build_verilator.sh
 python3 nam/demo_end_to_end.py                      # saxpy, fma, quant_hadamard, matmul_fp4_had, loop_accum, swiglu + .vcd
-python3 -m unittest discover -s nam/tests -v        # 10/10 PASS
+python3 nam/mini_transformer_silicon.py             # 1-layer Mini-Transformer A/B on real Verilator RTL!
+python3 -m unittest discover -s nam/tests -v        # 15/15 PASS
 ```
-*Highlight:* All 6 silicon kernels—including `matmul_fp4_had_silicon` (`tc_active_cycles=9`), `loop_accum_silicon` (Python `for` loop → hardware `LOOP.DEC`, `cycles=78`, `inst_retired=15`), and `swiglu_silicon` (`VSUB.F32` + `ACT.SILU` + `VMUL.F32`, `cycles=63`)—pass with `abs_err=0.00` on real Verilator ENKI-1 RTL while generating `.vcd` waveforms.
+*Highlight:* All 6 silicon kernels pass with `abs_err=0.00`, and **`nam/mini_transformer_silicon.py`** runs a full 1-layer Transformer (`d_model=32, seq_len=4, d_ff=32`, Self-Attention + hardware `SOFTMAX.ROW` + SwiGLU FFN) 100% on Verilator RTL (`156` dispatches/mode): ENKI `TE.QUANT.HAD.HS` cuts Output `Y` MSE **2.40×** (`+3.81 dB` vs True FP32; **2.29×** vs Hard-SiLU golden) and Attention MSE **35.87×** (`CosSim 0.7896 → 0.9946`).
 
 ---
 
@@ -130,14 +131,14 @@ Inside `reports/dashboard.html` (zero-CDN, 5-tab dark UI), you can compare **ENK
 ## Step 7: Honest Engineering Scope & Limitations
 
 This repo is a genuine **digital front-end**, architecture, and compiler lab—not a tapeout-ready TSMC GDSII:
-- **What is real:** Synthesizable SystemVerilog RTL passing 11/11 Icarus Verilog suites (`63/63`), real Yosys 0.52 gate-level netlists with Full-SoC Timing Closure (`enki1_soc_top` `LTP = 86`, all 11 modules `< 100`), `24/24` post-synthesis GL-Sim (`cunei_decoder` 18/18 + `fwht_h32_unit` 6/6), Yosys SAT Formal Equivalence (`81/81 $equiv` proven), native Verilator 5.032 C++ RTL execution with `.vcd` waveforms (`6/6` kernels), a working `namc v2.0` compiler, and reproducible Hadamard MXFP4 experiments (**133/133** checks + SAT Proof PASS).
+- **What is real:** Synthesizable SystemVerilog RTL passing 12/12 Icarus Verilog suites (`71/71`), real Yosys 0.52 gate-level netlists with Full-SoC Timing Closure (`enki1_soc_top` `LTP = 87`, all 12 modules `< 100`, incl. `softmax_row_unit` `LTP = 39`), `24/24` post-synthesis GL-Sim (`cunei_decoder` 18/18 + `fwht_h32_unit` 6/6), Yosys SAT Formal Equivalence (`81/81 $equiv` proven), native Verilator 5.032 C++ RTL execution with `.vcd` waveforms (`6/6` kernels + 1-layer Mini-Transformer A/B), a working `namc v2.0` compiler, and reproducible Hadamard MXFP4 experiments (**146/146** checks + SAT Proof PASS).
 - **Out of scope (physical back-end):** Commercial 4nm/3nm PDK Place-and-Route (PnR), post-route STA / CTS / IR-drop / DRC-LVS, full 160-SM + 128 MB SRAM macro floorplan, and transistor-level analog HBM3e/HBM4, 200G PAM4 SerDes, or silicon photonics CPO PHYs.
 
-> **AI-Assisted Engineering Transparency:** This repository was created using AI-assisted engineering workflows under human architectural direction, research scoping, and quality review. Every metric and claim in this guide is backed by deterministic local EDA tools (`iverilog 12.0`, `verilator 5.032`, `yosys 0.52` + SAT equivalence) and 133/133 reproducible automated checks that you can re-run yourself.
+> **AI-Assisted Engineering Transparency:** This repository was created using AI-assisted engineering workflows under human architectural direction, research scoping, and quality review. Every metric and claim in this guide is backed by deterministic local EDA tools (`iverilog 12.0`, `verilator 5.032`, `yosys 0.52` + SAT equivalence) and 146/146 reproducible automated checks that you can re-run yourself.
 
 ---
 
-## Quick Command Reference (133/133 Checks + SAT Proof)
+## Quick Command Reference (146/146 Checks + SAT Proof)
 
 | Goal | Command (`make` / direct) |
 | :--- | :--- |
