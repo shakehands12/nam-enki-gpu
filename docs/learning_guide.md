@@ -85,7 +85,7 @@ Standard Blackwell OCP MXFP4 (32-element blocks with a shared `E8M0` scale) suff
 
 - **`TE.QUANT.HAD`:** A 5-stage **multiplier-free** `H32` Walsh-Hadamard transform (`fwht_h32_unit.sv`) spreads outlier energy uniformly across all 32 lanes before quantization, cutting LLM outlier **MSE by 7.64×** (`2.8274 → 0.3700`) and boosting **SQNR by +8.89 dB** (`12.57 → 21.46 dB`).
 - **`TE.QUANT.HAD.HS`:** Adds hardware `E8M0` half-scale clip selection for an additional **4.14×** MSE reduction at clip boundaries.
-- **Measured Yosys 0.52 Cost:** Only **15,337 gates** (`1,026` DFFs, **`LTP = 38`**, **0 multipliers**, **6/6 GL-Sim PASS**) — just **2.22%** of the full `enki1_soc_top` SoC!
+- **Measured Yosys 0.52 Cost:** Only **15,337 gates** (`1,026` DFFs, **`LTP = 38`**, **0 multipliers**, **6/6 GL-Sim PASS**) — just **1.84%** of the full `enki1_soc_top` SoC!
 
 **Reproduce the experiment:**
 ```bash

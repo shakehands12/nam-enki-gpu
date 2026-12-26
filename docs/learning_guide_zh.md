@@ -85,7 +85,7 @@ cat synth/out/synthesis_report.md
 
 - **`TE.QUANT.HAD`：** 5 级**无乘法器（multiplier-free）** `H32` Walsh-Hadamard 变换（`fwht_h32_unit.sv`）在量化前将异常值能量均匀分散到全部 32 通道，使 LLM outlier 量化 **MSE 降低 7.64×**（`2.8274 → 0.3700`），**SQNR 提升 +8.89 dB**（`12.57 → 21.46 dB`）。
 - **`TE.QUANT.HAD.HS`：** 增加硬件 `E8M0` 半尺度截断选择器，在截断边界处再获得 **4.14×** MSE 降低。
-- **真实 Yosys 0.52 硅面积开销：** 仅 **15,337 个逻辑门**（`1,026` 个 DFF，**`LTP = 38`**，**0 个乘法器**，**6/6 GL-Sim PASS**）——仅占完整 `enki1_soc_top` 的 **2.22%**！
+- **真实 Yosys 0.52 硅面积开销：** 仅 **15,337 个逻辑门**（`1,026` 个 DFF，**`LTP = 38`**，**0 个乘法器**，**6/6 GL-Sim PASS**）——仅占完整 `enki1_soc_top` 的 **1.84%**！
 
 **亲手复现量化实验：**
 ```bash

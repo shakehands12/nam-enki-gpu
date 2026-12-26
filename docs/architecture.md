@@ -101,7 +101,7 @@ where $S_A, S_B \in [0, 255]$ are the block `E8M0` scale bytes. In hardware, the
 
 ### 3.3 2nd-Gen Transformer Engine (TE v2) & `TE.QUANT.HAD`
 - **Dynamic Per-Block Scaling:** Hardware `AMAX` scanners compute `E8M0` block scales on the fly as TMA writes tiles.
-- **On-Chip Hadamard Rotation (`TE.QUANT.HAD` / `TE.QUANT.HAD.HS`):** A multiplier-free 5-stage `H32` Walsh-Hadamard unit (`fwht_h32_unit.sv`) fused into `ocp_mx_quantizer.sv` spreads LLM activation outliers across all 32 lanes, cutting outlier MSE by **7.64×** (**+8.89 dB SQNR**) at only 2.30% SoC gate overhead.
+- **On-Chip Hadamard Rotation (`TE.QUANT.HAD` / `TE.QUANT.HAD.HS`):** A multiplier-free 5-stage `H32` Walsh-Hadamard unit (`fwht_h32_unit.sv`) fused into `ocp_mx_quantizer.sv` spreads LLM activation outliers across all 32 lanes, cutting outlier MSE by **7.64×** (**+8.89 dB SQNR**) at only 1.84% SoC gate overhead.
 - **2:4 Structured Sparsity:** Doubles peak Tensor Core throughput (**2×**) when 2 of every 4 contiguous weights are zero.
 - **2-SM Cooperative MMA:** Two SMs within a TPC cooperatively execute a single large tile (e.g., `256×256`), halving SMEM read bandwidth.
 

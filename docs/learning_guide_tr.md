@@ -87,7 +87,7 @@ Standart Blackwell OCP MXFP4 (32 elemanlık blok + ortak `E8M0` ölçeği), LLM 
 
 - **`TE.QUANT.HAD`:** 5 aşamalı, **sıfır çarpıcılı (multiplier-free)** `H32` Walsh-Hadamard dönüşümü (`fwht_h32_unit.sv`) aşırı uç değerleri 32 şeride eşit dağıtarak LLM outlier **MSE hatasını 7,64× azaltır** (`2,8274 → 0,3700`) ve **SQNR'yi +8,89 dB artırır** (`12,57 → 21,46 dB`).
 - **`TE.QUANT.HAD.HS`:** Kırpma sınırlarında (clip-boundary) `E8M0` yarı-ölçek seçicisi ile ek **4,14×** MSE iyileştirmesi sağlar.
-- **Silikon Maliyeti (Gerçek Yosys 0.52):** Yalnızca **15.337 kapı** (`1.026` DFF, **`LTP = 38`**, **0 çarpıcı**, **6/6 GL-Sim PASS**) — tam `enki1_soc_top` SoC'sinin yalnızca **%2,22**'si!
+- **Silikon Maliyeti (Gerçek Yosys 0.52):** Yalnızca **15.337 kapı** (`1.026` DFF, **`LTP = 38`**, **0 çarpıcı**, **6/6 GL-Sim PASS**) — tam `enki1_soc_top` SoC'sinin yalnızca **%1,84**'ü!
 
 **Deneyi kendin tekrar et:**
 ```bash
