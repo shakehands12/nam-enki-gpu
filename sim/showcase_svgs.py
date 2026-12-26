@@ -42,34 +42,34 @@ def generate_hero_banner_svg(out_path: Path) -> None:
         '<rect x="936" y="30" width="228" height="92" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>',
         '<text x="954" y="54" class="mono" font-size="11" font-weight="700" fill="#58a6ff">ENKI-1 · 4nm Dual-Die</text>',
         '<text x="954" y="75" class="mono" font-size="10.5" fill="#8b949e">160 SMs · 10.07 PFLOPS FP4</text>',
-        '<text x="954" y="94" class="mono" font-size="10.5" fill="#8b949e">All 11 RTL Modules LTP &lt; 100</text>',
+        '<text x="954" y="94" class="mono" font-size="10.5" fill="#8b949e">All 12 RTL Modules LTP &lt; 100</text>',
         '<text x="954" y="112" class="mono" font-size="10.5" fill="#3fb950">Yosys SAT Proven · Verilator</text>',
         # 4 clean metric cards across bottom (width 268 each, 18px gap)
         '<g transform="translate(36, 158)">',
         # Card 1
         '  <rect x="0" y="0" width="268" height="92" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>',
         '  <rect x="0" y="0" width="268" height="3" rx="1.5" fill="#3fb950"/>',
-        '  <text x="18" y="34" class="sans m-val" fill="#3fb950">133/133 Checks + SAT Proof</text>',
-        '  <text x="18" y="58" class="sans m-lbl">63 RTL · 24 GL-Sim · 17 ISA · 10 namc</text>',
+        '  <text x="18" y="34" class="sans m-val" fill="#3fb950">146/146 PASS + SAT Proof</text>',
+        '  <text x="18" y="58" class="sans m-lbl">71 RTL · 24 GL-Sim · 17 ISA · 15 namc</text>',
         '  <text x="18" y="76" class="sans m-lbl">19 Sim · 81/81 $equiv SAT Proven</text>',
         # Card 2
         '  <rect x="286" y="0" width="268" height="92" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>',
         '  <rect x="286" y="0" width="268" height="3" rx="1.5" fill="#d29922"/>',
         '  <text x="304" y="34" class="sans m-val" fill="#d29922">7.64× Outlier MSE↓ (+8.89 dB)</text>',
         '  <text x="304" y="58" class="sans m-lbl">TE.QUANT.HAD (H32 + E8M0 Half-Scale)</text>',
-        '  <text x="304" y="76" class="sans m-lbl">15,337 gates (2.22% SoC, 0 Mul)</text>',
+        '  <text x="304" y="76" class="sans m-lbl">15,337 gates (1.84% SoC, 0 Mul)</text>',
         # Card 3
         '  <rect x="572" y="0" width="268" height="92" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>',
         '  <rect x="572" y="0" width="268" height="3" rx="1.5" fill="#58a6ff"/>',
-        '  <text x="590" y="34" class="sans m-val" fill="#58a6ff">Full-SoC LTP 784 → 86 (9.12×)</text>',
-        '  <text x="590" y="58" class="sans m-lbl">TC 69 · Quant 81 · HBM 45 · FMA 63</text>',
-        '  <text x="590" y="76" class="sans m-lbl">Every module strictly &lt; 100 LTP</text>',
+        '  <text x="590" y="34" class="sans m-val" fill="#58a6ff">Full-SoC LTP 784 → 87 (9.01×)</text>',
+        '  <text x="590" y="58" class="sans m-lbl">TC 69 · Quant 81 · HBM 45 · Softmax 39</text>',
+        '  <text x="590" y="76" class="sans m-lbl">All 12 modules strictly &lt; 100 LTP</text>',
         # Card 4
         '  <rect x="858" y="0" width="270" height="92" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1"/>',
         '  <rect x="858" y="0" width="270" height="3" rx="1.5" fill="#bc8cff"/>',
-        '  <text x="876" y="34" class="sans m-val" fill="#bc8cff">CUNEI v2.0 + namc v2.0</text>',
-        '  <text x="876" y="58" class="sans m-lbl">16 Opcodes · LOOP.DEC · ACT.SILU</text>',
-        '  <text x="876" y="76" class="sans m-lbl">6/6 Verilator Silicon Kernels PASS</text>',
+        '  <text x="876" y="34" class="sans m-val" fill="#bc8cff">Mini-Transformer on Silicon</text>',
+        '  <text x="876" y="58" class="sans m-lbl">Y MSE 2.40×↓ · Attn MSE 35.87×↓</text>',
+        '  <text x="876" y="76" class="sans m-lbl">6/6 Kernels + 1-Layer Transformer</text>',
         "</g>",
         "</svg>",
     ]
@@ -117,10 +117,10 @@ def generate_fullstack_pipeline_svg(out_path: Path) -> None:
         '<text x="100" y="148" text-anchor="middle" class="mono code">demo_end_to_end.py</text>',
         '<line x1="42" y1="162" x2="158" y2="162" stroke="#21262d"/>',
         '<text x="100" y="186" text-anchor="middle" class="sans bsub">saxpy / fma</text>',
-        '<text x="100" y="206" text-anchor="middle" class="sans bsub">quant_hadamard</text>',
-        '<text x="100" y="226" text-anchor="middle" class="sans bsub">matmul_fp4_had</text>',
-        '<text x="100" y="246" text-anchor="middle" class="sans bsub">loop + swiglu</text>',
-        '<text x="100" y="284" text-anchor="middle" class="mono ok">6/6 Silicon Kernels</text>',
+        '<text x="100" y="206" text-anchor="middle" class="sans bsub">quant / matmul_fp4</text>',
+        '<text x="100" y="226" text-anchor="middle" class="sans bsub">loop + swiglu</text>',
+        '<text x="100" y="246" text-anchor="middle" class="sans bsub">1-Layer Transformer</text>',
+        '<text x="100" y="284" text-anchor="middle" class="mono ok">6 Kernels + Transf.</text>',
         '<line x1="172" y1="201" x2="196" y2="201" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrB)"/>',
         # Stage 2: Compiler
         '<text x="202" y="88" class="mono stage">2. COMPILER</text>',
@@ -133,7 +133,7 @@ def generate_fullstack_pipeline_svg(out_path: Path) -> None:
         '<text x="272" y="206" text-anchor="middle" class="sans bsub">for Loop Lowering</text>',
         '<text x="272" y="226" text-anchor="middle" class="sans bsub">SwiGLU / SiLU Ops</text>',
         '<text x="272" y="246" text-anchor="middle" class="sans bsub">H32 Flag Lowering</text>',
-        '<text x="272" y="284" text-anchor="middle" class="mono ok">10/10 Tests PASS</text>',
+        '<text x="272" y="284" text-anchor="middle" class="mono ok">15/15 Tests PASS</text>',
         '<line x1="342" y1="201" x2="366" y2="201" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrB)"/>',
         # Stage 3: CUNEI ISA
         '<text x="372" y="88" class="mono stage">3. CUNEI ISA</text>',
@@ -171,7 +171,7 @@ def generate_fullstack_pipeline_svg(out_path: Path) -> None:
         '<text x="865" y="222" text-anchor="middle" class="mono ok">LTP = 69</text>',
         # Bottom HBM/FMA bar
         '<rect x="562" y="256" width="352" height="32" rx="5" fill="#0d1117" stroke="#30363d"/>',
-        '<text x="738" y="276" text-anchor="middle" class="mono" font-size="10" fill="#8b949e">hbm_ctrl (LTP 45) · fp32_fma (LTP 63) · SoC LTP 86</text>',
+        '<text x="738" y="276" text-anchor="middle" class="mono" font-size="10" fill="#8b949e">hbm 45 · fma 63 · softmax 39 · SoC LTP 87</text>',
         # Split arrows 4 -> 5A & 5B
         '<path d="M 930 168 L 952 168 L 952 146 L 970 146" fill="none" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrB)"/>',
         '<path d="M 930 232 L 952 232 L 952 254 L 970 254" fill="none" stroke="#3fb950" stroke-width="2" marker-end="url(#arrG)"/>',
@@ -183,16 +183,16 @@ def generate_fullstack_pipeline_svg(out_path: Path) -> None:
         '<text x="1074" y="124" text-anchor="middle" class="sans bhdr">Verilator 5.032 RTL</text>',
         '<text x="1074" y="144" text-anchor="middle" class="mono code">enki1_rtl_sim</text>',
         '<text x="1074" y="163" text-anchor="middle" class="sans bsub">.vcd Waveforms + PMU</text>',
-        '<text x="1074" y="182" text-anchor="middle" class="mono ok">6/6 Kernels PASS</text>',
+        '<text x="1074" y="182" text-anchor="middle" class="mono ok">6 Kernels + Transf.</text>',
         # 5B: Yosys
         '<rect x="976" y="208" width="196" height="96" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>',
         '<rect x="976" y="208" width="196" height="3" rx="1.5" fill="#3fb950"/>',
         '<text x="1074" y="234" text-anchor="middle" class="sans bhdr">Yosys 0.52 Netlist</text>',
-        '<text x="1074" y="254" text-anchor="middle" class="mono amb">691,845 gates · LTP 86</text>',
+        '<text x="1074" y="254" text-anchor="middle" class="mono amb">831,504 gates · LTP 87</text>',
         '<text x="1074" y="273" text-anchor="middle" class="sans bsub">GL-Sim 24/24 (Dec+FWHT)</text>',
         '<text x="1074" y="292" text-anchor="middle" class="mono ok">SAT Formal Equiv PASS</text>',
         # Footer
-        '<text x="28" y="338" class="sans sub">Also verified by native Icarus Verilog 12.0 (11/11 RTL suites, 63/63 checks PASS) · Reproducible via sim/showcase_svgs.py</text>',
+        '<text x="28" y="338" class="sans sub">Also verified by native Icarus Verilog 12.0 (12/12 RTL suites, 71/71 checks PASS) · Reproducible via sim/showcase_svgs.py</text>',
         "</svg>",
     ]
     out_path.write_text("\n".join(svg), encoding="utf-8")

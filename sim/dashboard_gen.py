@@ -775,14 +775,17 @@ updateSim();
     const tcCellsBefore = tcMod ? tcMod.cells_before : 332227;
     const tcCellsAfter = tcMod ? tcMod.cells_after : 56326;
     const socBefore = socMod ? socMod.ltp_before : 784;
-    const socAfter = socMod ? socMod.ltp_after : 86;
-    const socSpeed = socMod ? socMod.ltp_reduction_x : 9.12;
+    const socAfter = socMod ? socMod.ltp_after : 87;
+    const socSpeed = socMod ? socMod.ltp_reduction_x : 9.01;
     const qAfter = qMod ? qMod.ltp_after : 81;
     const hAfter = hMod ? hMod.ltp_after : 45;
     const fAfter = fMod ? fMod.ltp_after : 63;
+    const smMod = s.modules.find(m => m.module === 'softmax_row_unit');
+    const smAfter = smMod ? smMod.ltp : 39;
+    const modCount = s.modules.length;
     tcEl.innerHTML = `
       <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;">
-        <h2 style="margin-bottom:0;color:#6ee7b7;">⚡ Phase 7 Full-SoC Timing Closure: All 11 Modules Strictly &lt; 100 LTP (Yosys 0.52)</h2>
+        <h2 style="margin-bottom:0;color:#6ee7b7;">⚡ Phase 8 Full-SoC Timing Closure: All ${{modCount}} Modules Strictly &lt; 100 LTP (Yosys 0.52)</h2>
         <span class="badge" style="font-size:0.85rem;padding:4px 12px;">enki1_soc_top LTP: ${{socBefore}} → 308 → ${{socAfter}} (${{socSpeed.toFixed(2)}}× Faster)</span>
       </div>
       <div class="grid-2">
@@ -792,7 +795,7 @@ updateSim();
             <div class="bar-track"><div class="bar-fill" style="width:${{Math.max(8, (tcAfter/tcBefore*100)).toFixed(1)}}%;background:#10b981;"></div></div>
           </div>
           <div class="bar-row" style="margin-bottom:0;">
-            <div class="bar-lbl"><span><code>ocp_mx_quantizer</code> / <code>hbm_controller</code> / <code>fp32_fma_pipe</code></span><strong style="color:#38bdf8;">LTP: 308→${{qAfter}} · 275→${{hAfter}} · 139→${{fAfter}}</strong></div>
+            <div class="bar-lbl"><span><code>quant</code> / <code>hbm</code> / <code>fma</code> / <code>softmax_row_unit</code></span><strong style="color:#38bdf8;">LTP: ${{qAfter}} · ${{hAfter}} · ${{fAfter}} · ${{smAfter}}</strong></div>
             <div class="bar-track"><div class="bar-fill" style="width:${{Math.max(8, (qAfter/308*100)).toFixed(1)}}%;background:#38bdf8;"></div></div>
           </div>
         </div>
@@ -802,7 +805,7 @@ updateSim();
             <div class="bar-track"><div class="bar-fill" style="width:100%;background:#f59e0b;"></div></div>
           </div>
           <div class="bar-row" style="margin-bottom:0;">
-            <div class="bar-lbl"><span><code>enki1_soc_top</code> Full SoC Phase 7 (All &lt; 100 LTP)</span><strong style="color:#34d399;">LTP = ${{socAfter}} (${{socSpeed.toFixed(2)}}×) · ${{sum.soc_top_cells.toLocaleString('en-US')}} gates</strong></div>
+            <div class="bar-lbl"><span><code>enki1_soc_top</code> Full SoC Phase 8 (All ${{modCount}} &lt; 100 LTP)</span><strong style="color:#34d399;">LTP = ${{socAfter}} (${{socSpeed.toFixed(2)}}×) · ${{sum.soc_top_cells.toLocaleString('en-US')}} gates</strong></div>
             <div class="bar-track"><div class="bar-fill" style="width:${{Math.max(8, (socAfter/socBefore*100)).toFixed(1)}}%;background:#10b981;"></div></div>
           </div>
         </div>
@@ -826,7 +829,7 @@ updateSim();
     <div class="card">
       <h3>Full-SoC Max LTP</h3>
       <div class="kpi-val" style="color:var(--green);">${{sum.max_ltp}} levels</div>
-      <div class="kpi-sub">Down from 784 → 308 → ${{sum.max_ltp}} (All 11 modules &lt; 100!)</div>
+      <div class="kpi-sub">Down from 784 → 308 → ${{sum.max_ltp}} (All ${{s.modules.length}} modules &lt; 100!)</div>
     </div>
     <div class="card">
       <h3>Post-Synth GL-Sim &amp; Formal SAT</h3>
@@ -863,11 +866,11 @@ updateSim();
   barsEl.innerHTML = sb;
 
   const checks = [
-    ['Full-SoC Timing Closure (All 11 Modules < 100 LTP)', 'enki1_soc_top LTP 784 → 308 → 86 (TC 69, Quant 81, HBM 45, FMA 63, FWHT 38)'],
-    ['Yosys SAT Formal Equivalence Proof (RTL === Gates)', 'synth/run_formal_equiv.sh — 81/81 $equiv cells SAT-PROVEN for cunei_decoder'],
-    ['Post-Synthesis Gate-Level Verification (24/24 PASS)', 'cunei_decoder_gates.v (18/18, all 16 CUNEI v2.0 opcodes) + fwht_h32_unit_gates.v (6/6, 32-lane bit-exact)'],
-    ['CUNEI v2.0 ISA (16 Opcodes) + namc v2.0 Compiler', 'Hardware LOOP.DEC, BNEZ/JMP, VSUB.F32, ACT.SILU + symbolic labels, static linter & IR optimizer'],
-    ['Verilator 5.032 Native C++ RTL + 6/6 Silicon Kernels', 'saxpy, fma, quant_hadamard, matmul_fp4_had, loop_accum_silicon & swiglu_silicon verified with VCD + PMU']
+    ['Full-SoC Timing Closure (All 12 Modules < 100 LTP)', 'enki1_soc_top LTP 784 → 308 → 87 (9.01×↓; TC 69, Quant 81, HBM 45, FMA 63, Softmax 39, FWHT 38)'],
+    ['Phase 8 1-Layer Mini-Transformer on Verilator Silicon', 'TE.QUANT.HAD.HS cuts Y MSE 2.40× (+3.81 dB) & Attn MSE 35.87× (Cos 0.7896→0.9946) across 156 dispatches (79,776 cyc)'],
+    ['Hardware IEEE-754 Softmax + 32-Lane VTILE/QTILE Banks', 'rtl/arith/softmax_row_unit.sv (12,137 cells, 1,115 DFFs, LTP 39, max_err 1.9e-5) + 12/12 Icarus suites (71/71 PASS)'],
+    ['Yosys SAT Formal Equivalence + Post-Synth GL-Sim (24/24)', '81/81 $equiv SAT-PROVEN (cunei_decoder) + GL-Sim 18/18 decoder & 6/6 fwht_h32_unit (1.84% SoC)'],
+    ['CUNEI v2.0 (16 Opcodes) + namc v2.0 + 146/146 PASS', '6/6 Verilator silicon kernels + Mini-Transformer + 17 ISA + 15 namc + 19 Sim + 71 RTL + 24 GL-Sim']
   ];
   chkEl.innerHTML = checks.map(([t, d]) => `
     <div style="display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:10px;">

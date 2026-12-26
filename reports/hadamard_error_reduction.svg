@@ -46,14 +46,14 @@
 <text x="1150" y="198" text-anchor="end" class="mono ok">LTP 69 (11.36×↓) · 56,326 gates (5.90×↓)</text>
 <rect x="632" y="207" width="518" height="18" rx="4" fill="#21262d"/>
 <rect x="632" y="207" width="45" height="18" rx="4" fill="#3fb950"/>
-<text x="632" y="250" class="sans val">enki1_soc_top Full SoC (Ph 5→6→7)</text>
-<text x="1150" y="250" text-anchor="end" class="mono blu">LTP 784 → 308 → 86 (9.12×↓) · All &lt;100</text>
+<text x="632" y="250" class="sans val">enki1_soc_top Full SoC (Ph 5→8)</text>
+<text x="1150" y="250" text-anchor="end" class="mono blu">LTP 784 → 308 → 87 (9.01×↓) · All &lt;100</text>
 <rect x="632" y="259" width="518" height="18" rx="4" fill="#21262d"/>
-<rect x="632" y="259" width="56" height="18" rx="4" fill="#58a6ff"/>
+<rect x="632" y="259" width="57" height="18" rx="4" fill="#58a6ff"/>
 <rect x="632" y="298" width="518" height="84" rx="6" fill="#0d1117" stroke="#30363d"/>
 <rect x="632" y="298" width="4" height="84" rx="2" fill="#d29922"/>
 <text x="648" y="320" class="sans amb">fwht_h32_unit Cost &amp; Formal Sign-Off (Yosys 0.52)</text>
-<text x="648" y="342" class="mono val">15,337 gates · 1,026 DFFs · LTP 38 · 2.22% SoC</text>
+<text x="648" y="342" class="mono val">15,337 gates · 1,026 DFFs · LTP 38 · 1.84% SoC</text>
 <text x="648" y="364" class="mono ok">GL-Sim 24/24 (Dec+FWHT) · SAT Formal Proof 81/81 PASS</text>
 <text x="30" y="424" class="sans lbl">Dynamically generated from synth/out/synthesis_report.json &amp; experiments/hadamard_a46_exp.py via sim/enki2_cluster_sim.py</text>
 </svg>

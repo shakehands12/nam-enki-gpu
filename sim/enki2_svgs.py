@@ -253,8 +253,8 @@ def generate_hadamard_error_reduction_svg(out_path: Path) -> None:
     synth = _load_synthesis_report()
     tc_ltp_before, tc_ltp_after = 784, 69
     tc_cells_before, tc_cells_after = 332227, 56326
-    soc_ltp_before, soc_ltp_after = 784, 308
-    soc_cells_after = 668008
+    soc_ltp_before, soc_ltp_after = 784, 87
+    soc_cells_after = 831504
     fwht_cells, fwht_dffs, fwht_ltp = 15337, 1026, 38
 
     if synth and "modules" in synth:
@@ -334,8 +334,8 @@ def generate_hadamard_error_reduction_svg(out_path: Path) -> None:
         f'<text x="1150" y="198" text-anchor="end" class="mono ok">LTP {tc_ltp_after} ({tc_speedup:.2f}×↓) · {tc_cells_after:,} gates ({tc_area_x:.2f}×↓)</text>',
         '<rect x="632" y="207" width="518" height="18" rx="4" fill="#21262d"/>',
         f'<rect x="632" y="207" width="{max(28, int(518 * tc_ltp_after / tc_ltp_before))}" height="18" rx="4" fill="#3fb950"/>',
-        # SoC After (3-phase progression: 784 -> 308 -> 86)
-        '<text x="632" y="250" class="sans val">enki1_soc_top Full SoC (Ph 5→6→7)</text>',
+        # SoC After (3-phase progression: 784 -> 308 -> 87)
+        '<text x="632" y="250" class="sans val">enki1_soc_top Full SoC (Ph 5→8)</text>',
         f'<text x="1150" y="250" text-anchor="end" class="mono blu">LTP {soc_ltp_before} → 308 → {soc_ltp_after} ({soc_speedup:.2f}×↓) · All &lt;100</text>',
         '<rect x="632" y="259" width="518" height="18" rx="4" fill="#21262d"/>',
         f'<rect x="632" y="259" width="{max(28, int(518 * soc_ltp_after / soc_ltp_before))}" height="18" rx="4" fill="#58a6ff"/>',

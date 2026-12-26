@@ -33,10 +33,10 @@
 <text x="100" y="148" text-anchor="middle" class="mono code">demo_end_to_end.py</text>
 <line x1="42" y1="162" x2="158" y2="162" stroke="#21262d"/>
 <text x="100" y="186" text-anchor="middle" class="sans bsub">saxpy / fma</text>
-<text x="100" y="206" text-anchor="middle" class="sans bsub">quant_hadamard</text>
-<text x="100" y="226" text-anchor="middle" class="sans bsub">matmul_fp4_had</text>
-<text x="100" y="246" text-anchor="middle" class="sans bsub">loop + swiglu</text>
-<text x="100" y="284" text-anchor="middle" class="mono ok">6/6 Silicon Kernels</text>
+<text x="100" y="206" text-anchor="middle" class="sans bsub">quant / matmul_fp4</text>
+<text x="100" y="226" text-anchor="middle" class="sans bsub">loop + swiglu</text>
+<text x="100" y="246" text-anchor="middle" class="sans bsub">1-Layer Transformer</text>
+<text x="100" y="284" text-anchor="middle" class="mono ok">6 Kernels + Transf.</text>
 <line x1="172" y1="201" x2="196" y2="201" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrB)"/>
 <text x="202" y="88" class="mono stage">2. COMPILER</text>
 <rect x="202" y="98" width="140" height="206" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
@@ -48,7 +48,7 @@
 <text x="272" y="206" text-anchor="middle" class="sans bsub">for Loop Lowering</text>
 <text x="272" y="226" text-anchor="middle" class="sans bsub">SwiGLU / SiLU Ops</text>
 <text x="272" y="246" text-anchor="middle" class="sans bsub">H32 Flag Lowering</text>
-<text x="272" y="284" text-anchor="middle" class="mono ok">10/10 Tests PASS</text>
+<text x="272" y="284" text-anchor="middle" class="mono ok">15/15 Tests PASS</text>
 <line x1="342" y1="201" x2="366" y2="201" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrB)"/>
 <text x="372" y="88" class="mono stage">3. CUNEI ISA</text>
 <rect x="372" y="98" width="144" height="206" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
@@ -81,7 +81,7 @@
 <text x="865" y="197" text-anchor="middle" class="mono" font-size="10" font-weight="700" fill="#e6edf3">Tensor Core</text>
 <text x="865" y="222" text-anchor="middle" class="mono ok">LTP = 69</text>
 <rect x="562" y="256" width="352" height="32" rx="5" fill="#0d1117" stroke="#30363d"/>
-<text x="738" y="276" text-anchor="middle" class="mono" font-size="10" fill="#8b949e">hbm_ctrl (LTP 45) · fp32_fma (LTP 63) · SoC LTP 86</text>
+<text x="738" y="276" text-anchor="middle" class="mono" font-size="10" fill="#8b949e">hbm 45 · fma 63 · softmax 39 · SoC LTP 87</text>
 <path d="M 930 168 L 952 168 L 952 146 L 970 146" fill="none" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrB)"/>
 <path d="M 930 232 L 952 232 L 952 254 L 970 254" fill="none" stroke="#3fb950" stroke-width="2" marker-end="url(#arrG)"/>
 <text x="976" y="88" class="mono stage">5. SILICON &amp; SYNTHESIS</text>
@@ -90,12 +90,12 @@
 <text x="1074" y="124" text-anchor="middle" class="sans bhdr">Verilator 5.032 RTL</text>
 <text x="1074" y="144" text-anchor="middle" class="mono code">enki1_rtl_sim</text>
 <text x="1074" y="163" text-anchor="middle" class="sans bsub">.vcd Waveforms + PMU</text>
-<text x="1074" y="182" text-anchor="middle" class="mono ok">6/6 Kernels PASS</text>
+<text x="1074" y="182" text-anchor="middle" class="mono ok">6 Kernels + Transf.</text>
 <rect x="976" y="208" width="196" height="96" rx="8" fill="#161b22" stroke="#30363d" stroke-width="1.2"/>
 <rect x="976" y="208" width="196" height="3" rx="1.5" fill="#3fb950"/>
 <text x="1074" y="234" text-anchor="middle" class="sans bhdr">Yosys 0.52 Netlist</text>
-<text x="1074" y="254" text-anchor="middle" class="mono amb">691,845 gates · LTP 86</text>
+<text x="1074" y="254" text-anchor="middle" class="mono amb">831,504 gates · LTP 87</text>
 <text x="1074" y="273" text-anchor="middle" class="sans bsub">GL-Sim 24/24 (Dec+FWHT)</text>
 <text x="1074" y="292" text-anchor="middle" class="mono ok">SAT Formal Equiv PASS</text>
-<text x="28" y="338" class="sans sub">Also verified by native Icarus Verilog 12.0 (11/11 RTL suites, 63/63 checks PASS) · Reproducible via sim/showcase_svgs.py</text>
+<text x="28" y="338" class="sans sub">Also verified by native Icarus Verilog 12.0 (12/12 RTL suites, 71/71 checks PASS) · Reproducible via sim/showcase_svgs.py</text>
 </svg>
